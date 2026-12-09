@@ -1,0 +1,2917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSA Visual Lab</title>
+<meta name="claude:search" content="An interactive study lab that teaches data structures and algorithms in Python to beginners. Pick a lesson, press Play or step with the arrow keys, and watch boxes, pointers, trees, graphs and tables change while the matching Python line lights up. Each lesson lets you change the input, and lists cost, interview uses, practice problems and common mistakes. Like an algorithm visualizer or step-through debugger for interview prep.">
+<style>
+/* VOICE everyday study tool: calm, few words, the picture does the teaching
+   IDEA a lab bench: the specimen (the data) under the lamp, the recipe (Python) beside it, a caption reading each move aloud
+   PICTURE the live step-through drawing of each algorithm: cells, pointers, buckets, nodes, grids
+   COLOUR white ground, near-black ink, ultramarine = active, green = found / done, red = removed / wrong
+   TYPE system sans for reading, system mono for data and code
+   LAYOUT laptop: lesson list on the left, drawing and code side by side; phone: chips on top, then drawing, caption, controls, code */
+:root{color-scheme:light;
+--bg:#ffffff;--panel:#f4f5f9;--panel2:#e9ecf3;--line:#d3d8e3;--ink:#13151b;--muted:#4f5767;
+--accent:#2347d6;--on-accent:#ffffff;--accent-bg:#dde5ff;--ok:#0a7a44;--ok-bg:#d1f0df;--bad:#b92c25;--bad-bg:#fde0dd;
+--dim-ink:#7c8394;--dim-bg:#eef0f4;--code-bg:#f7f8fb;--land:#e7d3a6;--wall:#2b303c;--wall-ink:#ffffff;
+--kw:#7b2bb0;--str:#9c3d0a;--com:#5f6778;--bi:#145f86;--num:#9c3d0a;
+--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;
+--bg:#0f1116;--panel:#171a21;--panel2:#20242e;--line:#303644;--ink:#e9ebf1;--muted:#a7aebd;
+--accent:#8fa5ff;--on-accent:#0b0e1a;--accent-bg:#27346e;--ok:#5bd69c;--ok-bg:#153d2b;--bad:#ff8d82;--bad-bg:#4f201d;
+--dim-ink:#7a8193;--dim-bg:#14161c;--code-bg:#12141a;--land:#5a4b2a;--wall:#6a7286;--wall-ink:#f3f4f8;
+--kw:#cfa8ff;--str:#f2a77b;--com:#8f97a8;--bi:#7fc8e8;--num:#f2a77b}}
+:root[data-theme="dark"]{color-scheme:dark;
+--bg:#0f1116;--panel:#171a21;--panel2:#20242e;--line:#303644;--ink:#e9ebf1;--muted:#a7aebd;
+--accent:#8fa5ff;--on-accent:#0b0e1a;--accent-bg:#27346e;--ok:#5bd69c;--ok-bg:#153d2b;--bad:#ff8d82;--bad-bg:#4f201d;
+--dim-ink:#7a8193;--dim-bg:#14161c;--code-bg:#12141a;--land:#5a4b2a;--wall:#6a7286;--wall-ink:#f3f4f8;
+--kw:#cfa8ff;--str:#f2a77b;--com:#8f97a8;--bi:#7fc8e8;--num:#f2a77b}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+a{color:var(--accent)}
+h1,h2,h3{line-height:1.12;letter-spacing:-.015em;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}
+h2{font-size:20px}
+h3{font-size:16px;margin-top:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+/* layout */
+.app{display:grid;grid-template-columns:minmax(0,1fr)}
+.side{background:var(--panel);border-bottom:1px solid var(--line);padding:12px 16px 10px}
+.backlink{display:inline-block;margin:0 0 8px;color:var(--accent);font-size:15px;font-weight:600;text-decoration:none}.backlink:hover{text-decoration:underline}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand a{color:var(--ink);text-decoration:none;font-weight:700;font-size:18px}
+#progress{font-size:14px;color:var(--muted);white-space:nowrap}
+.pbar{height:4px;background:var(--panel2);border-radius:4px;margin:8px 0 10px;overflow:hidden}
+#progbar{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+#lessons{list-style:none;margin:0 -16px;padding:0 16px 6px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin}
+#lessons li{flex:none}
+.navl{display:flex;align-items:center;gap:8px;min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-size:15px;white-space:nowrap}
+.navl.cur{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.navl.cur .tick{border-color:var(--on-accent)}
+.navl:hover{border-color:var(--accent)}
+main{padding:20px 16px 48px;outline:none;max-width:1320px;width:100%}
+@media (min-width:900px){
+.app{grid-template-columns:250px minmax(0,1fr)}
+.side{position:sticky;top:0;height:100vh;overflow-y:auto;border-bottom:0;border-right:1px solid var(--line);padding:20px 14px}
+#lessons{display:block;margin:0;padding:0;overflow:visible}
+#lessons li{margin:2px 0}
+.navl{border:0;border-radius:8px;background:transparent;min-height:38px;padding:6px 10px}
+.navl:hover{background:var(--panel2)}
+main{padding:28px clamp(20px,3vw,44px) 64px}
+}
+
+/* tick */
+.tick{flex:none;display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);position:relative}
+.tick.on{background:var(--ok);border-color:var(--ok)}
+.tick.on::after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tick.home{border-radius:4px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;font-weight:600;font-size:15px}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:transparent}
+.btn.icon{width:44px;padding:0}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn svg .fillp{fill:currentColor;stroke:none}
+.btn.play{min-width:104px}
+
+/* lesson header */
+.lhead{display:flex;gap:16px 24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.ltext{flex:1 1 420px;max-width:820px}
+.what{font-size:18px;margin:8px 0 4px}
+.life{margin:0;color:var(--muted)}
+.life b{color:var(--ink);font-weight:600}
+.donebtn .tick{width:20px;height:20px}
+.donebtn.on{border-color:var(--ok);color:var(--ok)}
+
+/* lab */
+.lab{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px;margin-bottom:24px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{min-height:40px;padding:7px 14px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:15px;cursor:pointer}
+.tab.cur{border-color:var(--accent);background:var(--accent-bg)}
+.tabs.one .tab{cursor:default;background:transparent;border-color:transparent;padding-left:2px}
+.inputs{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:12px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);flex:1 1 150px;max-width:340px}
+.fld input[type=text],.fld textarea{font:16px/1.4 var(--mono);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;min-height:42px;width:100%}
+.fld textarea{resize:vertical}
+.fld input[type=text]:focus,.fld textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-bg)}
+.rng{display:flex;align-items:center;gap:10px;min-height:42px}
+.rng input{flex:1;accent-color:var(--accent);min-height:30px}
+.rng output{font:600 16px var(--mono);color:var(--ink);min-width:2.5ch}
+.btns{display:flex;gap:8px}
+.err{flex-basis:100%;margin:0;padding:8px 12px;border-radius:9px;background:var(--bad-bg);color:var(--ink);border:1px solid var(--bad);font-size:15px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:1180px){.stage{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.viz{display:flex;flex-direction:column;gap:10px}
+.draw{display:flex;flex-wrap:wrap;gap:16px 28px;align-content:flex-start;align-items:flex-start;padding:16px;border-radius:12px;background:var(--bg);border:1px solid var(--line);min-height:200px}
+.cap{margin:0;font-size:17px;line-height:1.45;min-height:3em;padding:10px 14px;border-left:4px solid var(--accent);background:var(--bg);border-radius:0 10px 10px 0}
+.dock{display:flex;flex-direction:column;gap:10px}
+@media (max-width:1179px){.dock{position:sticky;bottom:0;z-index:3;background:var(--panel);padding:8px 0 4px;box-shadow:0 -10px 12px -10px rgba(0,0,0,.25)}}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.speed{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin-left:auto}
+.speed select{min-height:42px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);padding:0 8px;font-size:15px}
+.scrub{display:flex;align-items:center;gap:12px}
+.scrub input{flex:1;accent-color:var(--accent);min-height:28px}
+.stepno{font-size:14px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.codebox{display:flex;flex-direction:column;min-width:0}
+.codehead{font-size:13px;color:var(--muted);font-weight:600;padding:0 2px 4px}
+.code{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:10px 0;font:14px/1.6 var(--mono);overflow:auto;max-height:520px;position:relative;tab-size:4}
+.code.static{max-height:none}
+.ln{display:block;padding:0 14px 0 0;white-space:pre;min-width:max-content;border-left:4px solid transparent}
+.ln .no{display:inline-block;width:2.6em;padding-right:1em;text-align:right;color:var(--dim-ink);user-select:none}
+.ln.hl{background:var(--accent-bg);border-left-color:var(--accent)}
+.ln.hl .no{color:var(--ink);font-weight:700}
+.code .k{color:var(--kw);font-weight:600}.code .s{color:var(--str)}.code .c{color:var(--com);font-style:italic}.code .b{color:var(--bi)}.code .n{color:var(--num)}
+@media (max-width:640px){.code{max-height:300px}.speed{margin-left:0}.cap{font-size:16px}}
+
+/* drawing parts */
+.part{display:flex;flex-direction:column;gap:6px;max-width:100%}
+.part.wide{flex:1 1 100%}
+.pn{font-size:13px;color:var(--muted);font-weight:600}
+.hs{overflow-x:auto;max-width:100%;padding-bottom:2px}
+.row{display:flex;gap:6px;width:max-content}
+.cw{display:flex;flex-direction:column;align-items:center;gap:3px}
+.ix{font:13px var(--mono);color:var(--muted);height:16px;line-height:16px}
+.pt{min-height:20px;display:flex;flex-direction:column;align-items:center}
+.pt span{font:700 13px/1.25 var(--mono);color:var(--accent);white-space:nowrap}
+.pt span::before{content:"\2191 "}
+.cell{min-width:44px;height:44px;padding:0 8px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);font:600 16px/1 var(--mono);white-space:nowrap;color:var(--ink)}
+.cell.sm{min-width:0;height:34px;font-size:15px;padding:0 10px}
+.cell.on{background:var(--accent-bg);border-color:var(--accent);border-width:2px;animation:pop .32s ease-out}
+.cell.ok{background:var(--ok-bg);border-color:var(--ok)}
+.cell.bad{background:var(--bad-bg);border-color:var(--bad);animation:pop .32s ease-out}
+.cell.dim{color:var(--dim-ink);background:var(--dim-bg);border-style:dashed}
+.cell.q{border-color:var(--accent);border-style:dashed;border-width:2px}
+.cell.ghost{border-style:dashed;background:transparent}
+.cell.seen{background:var(--panel2)}
+.cell.land{background:var(--land)}
+.cell.wall{background:var(--wall) repeating-linear-gradient(135deg,transparent 0 5px,rgba(0,0,0,.28) 5px 8px);border-color:var(--wall);color:var(--wall-ink)}
+@keyframes pop{from{transform:scale(.86)}to{transform:none}}
+.emp{font:15px var(--mono);color:var(--muted);padding:8px 0}
+.vars{display:flex;flex-wrap:wrap;gap:8px}
+.var{font:15px var(--mono);padding:6px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.var b{font-weight:700}
+.var.ok{background:var(--ok-bg);border-color:var(--ok)}.var.bad{background:var(--bad-bg);border-color:var(--bad)}
+.mp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:560px}
+.kv{display:inline-flex;align-items:center;gap:4px;font:600 15px var(--mono);padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);white-space:nowrap}
+.kv .k{color:var(--ink)}.kv .arrow{color:var(--muted)}
+.kv.on{background:var(--accent-bg);border-color:var(--accent);animation:pop .32s ease-out}
+.kv.ok{background:var(--ok-bg);border-color:var(--ok)}.kv.bad{background:var(--bad-bg);border-color:var(--bad)}
+.bks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 14px}
+.bk{display:flex;align-items:center;gap:10px;padding:3px 8px 3px 3px;border-radius:9px;border:1.5px solid transparent;min-height:42px}
+.bk.on{border-color:var(--accent);background:var(--accent-bg)}
+.bk.bad{border-color:var(--bad);background:var(--bad-bg)}
+.bi{width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:var(--panel2);font:700 14px var(--mono)}
+.chain{display:flex;align-items:center;flex-wrap:wrap;gap:0}
+.lnk{width:14px;height:2px;background:var(--muted)}
+.none{font-size:14px;color:var(--dim-ink)}
+.stk{display:flex;flex-direction:column;gap:4px;min-width:200px}
+.frame{position:relative;font:600 15px var(--mono);padding:9px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);white-space:nowrap}
+.frame.on{border-color:var(--accent);background:var(--accent-bg);animation:pop .32s ease-out}
+.frame.ok{border-color:var(--ok);background:var(--ok-bg)}.frame.bad{border-color:var(--bad);background:var(--bad-bg)}
+.frame .top{margin-left:10px;font:600 12px var(--sans);color:var(--muted)}
+.out{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.out code{font:700 17px var(--mono);color:var(--ink);background:var(--ok-bg);border:1.5px solid var(--ok);padding:6px 12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bars{display:flex;flex-direction:column;gap:8px;width:100%}
+.brow{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:10px;align-items:center}
+.bl{font:600 15px var(--mono);white-space:nowrap}
+.track{height:24px;background:var(--panel);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.fillb{display:block;height:100%;background:var(--muted);transition:width .25s}
+.brow.on .fillb{background:var(--accent)}.brow.bad .fillb{background:var(--bad)}
+.brow.on .bl{color:var(--accent)}
+.bv{font:600 15px var(--mono);font-variant-numeric:tabular-nums;min-width:5ch;text-align:right}
+.tbl{border-collapse:collapse;font:15px var(--mono)}
+.tbl th,.tbl td{border:1px solid var(--line);padding:7px 9px;text-align:center;min-width:38px;white-space:nowrap}
+.tbl thead th{background:var(--panel);color:var(--muted);font-weight:600}
+.tbl tbody th{background:var(--panel);text-align:left;font-weight:600}
+.tbl td.on{background:var(--accent-bg);outline:2px solid var(--accent);outline-offset:-2px}
+.tbl td.ok{background:var(--ok-bg);outline:2px solid var(--ok);outline-offset:-2px}
+.tbl td.q{outline:2px dashed var(--accent);outline-offset:-3px}
+.tbl td.bad{background:var(--bad-bg)}
+.grid{display:grid;gap:3px;width:max-content}
+.cell.g{min-width:0;width:40px;height:40px;padding:0;font-size:15px}
+.svg{display:block;overflow:visible;font-family:var(--mono)}
+.gsvg{width:100%;min-width:330px;max-width:520px;height:auto}
+.isvg{width:100%;min-width:400px;max-width:640px;height:auto}
+.te{stroke:var(--muted);stroke-width:2}
+.tn rect,.tn circle{fill:var(--bg);stroke:var(--line);stroke-width:2}
+.tn text{fill:var(--ink);font-size:15px;font-weight:600}
+.tn.on rect,.tn.on circle{fill:var(--accent-bg);stroke:var(--accent);stroke-width:3}
+.tn.ok rect,.tn.ok circle{fill:var(--ok-bg);stroke:var(--ok)}
+.tn.bad rect,.tn.bad circle{fill:var(--bad-bg);stroke:var(--bad);stroke-width:3}
+.tn.q rect,.tn.q circle{stroke:var(--accent);stroke-dasharray:5 3;stroke-width:2.5}
+.tn.seen rect,.tn.seen circle{fill:var(--panel2)}
+.tn.seen text{fill:var(--muted)}
+.el,.tg{font-size:13px;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ge{stroke:var(--line);stroke-width:3}
+.ge.on{stroke:var(--accent);stroke-width:5}
+.gw{font-size:14px;font-weight:700;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.gw.on{fill:var(--accent)}
+.gt{font-size:14px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.none rect{fill:transparent;stroke:var(--line);stroke-dasharray:4 3;stroke-width:1.5}
+.none text{fill:var(--muted);font-size:13px}
+.ar line{stroke:var(--muted);stroke-width:2}
+.ar polygon{fill:var(--muted)}
+.ar.on line{stroke:var(--accent);stroke-width:3}.ar.on polygon{fill:var(--accent)}
+.pl{font-size:13px;font-weight:700;fill:var(--accent)}
+.gl{stroke:var(--line);stroke-width:1}
+.ax{font-size:13px;fill:var(--muted)}
+.rl{font-size:13px;fill:var(--muted)}.rl.strong{fill:var(--ink);font-weight:700}
+.ib{fill:var(--panel2);stroke:var(--muted);stroke-width:1.5}
+.ib.on{fill:var(--accent-bg);stroke:var(--accent);stroke-width:2.5}
+.ib.ok{fill:var(--ok-bg);stroke:var(--ok);stroke-width:2}
+.ib.dim{fill:transparent;stroke:var(--line);stroke-dasharray:4 3}
+
+/* reading parts */
+.info{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:760px){.info{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--bg)}
+.card h2{margin-bottom:8px}
+.card p{margin:0}
+.card ul{margin:6px 0 0;padding-left:20px}
+.card li{margin:4px 0}
+.cost{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:6px 14px;margin:0}
+.cost dt{font:600 14px/1.5 var(--mono);color:var(--ink)}
+.cost dd{margin:0}
+@media (max-width:520px){.cost{grid-template-columns:minmax(0,1fr)}.cost dd{margin-bottom:6px}}
+.mist li::marker{color:var(--bad)}
+.vids{list-style:none;padding:0!important}
+.vids li{display:flex;flex-direction:column;padding:8px 0;border-top:1px solid var(--line)}
+.vids li:first-child{border-top:0}
+.vids a{font-weight:600;overflow-wrap:anywhere}
+.vids .meta{font-size:14px;color:var(--muted)}
+.vids .why{font-size:15px}
+.extra{margin-top:14px}
+.pager{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px}
+
+/* method */
+.timeline{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-bottom:16px}
+.seg{padding:8px 8px;display:flex;flex-direction:column;gap:2px;font-size:13px;border-right:2px solid var(--bg);min-width:0;background:var(--accent-bg)}
+.seg b{font-size:15px}
+.seg span{overflow-wrap:anywhere}
+.seg.s2{background:var(--accent);color:var(--on-accent)}
+.seg.s3{background:var(--ok-bg)}
+.seg.s4{background:var(--panel2);border-right:0}
+@media (max-width:640px){.timeline{flex-direction:column}.seg{flex:none!important;flex-direction:row;align-items:baseline;gap:10px;border-right:0;border-bottom:2px solid var(--bg);padding:8px 12px}.seg b{min-width:4.5em}}
+.steps6{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media (min-width:980px){.steps6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chk label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;height:100%}
+.chk.on label{border-color:var(--ok);background:var(--ok-bg)}
+.chk input{width:22px;height:22px;margin:4px 0 0;accent-color:var(--ok);flex:none}
+.num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-weight:700}
+.st{display:flex;flex-direction:column;gap:3px}
+.st b{font-size:17px}
+.st q{font-style:italic;color:var(--muted);quotes:"\201C" "\201D"}
+
+/* home */
+.hhead{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.hhead>div{flex:1 1 420px;max-width:720px}
+.lead{font-size:18px;margin:10px 0 0}
+.howto{list-style:none;margin:0;padding:12px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:15px;display:flex;flex-direction:column;gap:4px}
+kbd{font:600 13px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--bg)}
+.home>h2{margin:26px 0 10px}
+.days{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media (min-width:640px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1180px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.day{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
+.dname{font-weight:700;font-size:17px}
+.dnote{margin:-4px 0 0;font-size:14px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 12px;border-radius:20px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.chip:hover{border-color:var(--accent)}
+.chip.done{border-color:var(--ok)}
+.also{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--muted)}
+.also .chip{font-weight:500}
+.all{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+@media (min-width:760px){.all{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1240px){.all{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.all a{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none;height:100%}
+.all a:hover{border-color:var(--accent)}
+.all a .tick{margin-top:3px}
+.all a>span{display:flex;flex-direction:column;gap:2px}
+.all a>span>span{font-size:14px;color:var(--muted)}
+.sites{padding-left:20px}
+.sites li{margin:6px 0}
+.sites li span{display:block;font-size:15px;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side" aria-label="Lessons">
+<a class="backlink" href="../">&larr; Back to the study plan</a>
+<div class="brand"><a href="#home">DSA Visual Lab</a><span id="progress">0 of 23 done</span></div>
+<div class="pbar"><span id="progbar"></span></div>
+<ol id="lessons"></ol>
+</aside>
+<main id="main" tabindex="-1"><noscript><p>This lab needs JavaScript to draw the animations.</p></noscript></main>
+</div>
+<script src="videos.js"></script>
+<script>
+(function () {
+'use strict';
+/* ---------- core: recorder, parsing, small helpers (no DOM) ---------- */
+const MAX_STEPS = 700;
+class UserError extends Error {}
+
+function clone(x) { return JSON.parse(JSON.stringify(x)); }
+
+/* A recorder: each step = {line, cap, parts}. Lines are found by a unique
+   piece of text so steps always point at the right Python line. */
+function makeRec(code) {
+  const lines = code.split('\n');
+  const steps = [];
+  let capped = false;
+  function L(sub) {
+    if (sub == null) return -1;
+    let off = 0;
+    if (Array.isArray(sub)) { off = sub[1]; sub = sub[0]; }
+    const hits = [];
+    for (let i = 0; i < lines.length; i++) if (lines[i].includes(sub)) hits.push(i);
+    if (hits.length !== 1) throw new Error('line anchor "' + sub + '" matched ' + hits.length + ' lines');
+    return hits[0] + off;
+  }
+  function add(sub, cap, parts) {
+    const line = L(sub);
+    if (steps.length >= MAX_STEPS) { capped = true; return; }
+    steps.push({ line, cap, parts: clone(parts || []) });
+  }
+  return { add, L, steps, lines, isCapped: () => capped };
+}
+
+function runDemo(demo, vals) {
+  const args = demo.parse(vals);
+  const code = demo.code(args);
+  const R = makeRec(code);
+  const result = demo.trace(args, R);
+  if (R.isCapped() && R.steps.length) {
+    const last = R.steps[R.steps.length - 1];
+    last.cap += ' (Stopped here: too many steps. Try a smaller input.)';
+  }
+  return { code, steps: R.steps, result };
+}
+
+/* Python-style text */
+function pyr(v) {
+  if (v === null || v === undefined) return 'None';
+  if (v === true) return 'True';
+  if (v === false) return 'False';
+  if (v === Infinity) return 'inf';
+  if (typeof v === 'string') return "'" + v + "'";
+  if (Array.isArray(v)) return '[' + v.map(pyr).join(', ') + ']';
+  return String(v);
+}
+function pyc(v) {
+  if (typeof v === 'string') return '"' + v + '"';
+  if (Array.isArray(v)) return '[' + v.map(pyc).join(', ') + ']';
+  return pyr(v);
+}
+const INFS = '∞';
+const showInf = v => (v === Infinity ? INFS : v === -Infinity ? '-' + INFS : String(v));
+
+/* parts */
+const A = (name, a, o) => ({ t: 'arr', name, a: a.slice(), ptr: (o && o.ptr) || {}, cls: (o && o.cls) || {}, noidx: !!(o && o.noidx) });
+const V = (v, cls) => ({ t: 'vars', v, cls: cls || {} });
+const M = (name, e, cls) => ({ t: 'map', name, e, cls: cls || {} });
+const ST = (name, a, cls) => ({ t: 'stack', name, a: a.slice(), cls: cls || {} });
+const OUT = (name, v) => ({ t: 'out', name, v });
+function fill(lo, hi, c, base) { const o = Object.assign({}, base || {}); for (let i = lo; i <= hi; i++) o[i] = c; return o; }
+
+/* ---------- input parsing: plain messages for bad input ---------- */
+function tokens(s) {
+  const t = String(s == null ? '' : s).replace(/[\[\]{}()]/g, ' ').trim();
+  return t ? t.split(/[\s,;]+/).filter(Boolean) : [];
+}
+function parseNums(s, o) {
+  o = Object.assign({ min: 1, max: 10, lo: -99, hi: 99 }, o || {});
+  const parts = tokens(s);
+  if (parts.length < o.min) throw new UserError('Type at least ' + o.min + ' number' + (o.min > 1 ? 's' : '') + ', separated by commas.');
+  if (parts.length > o.max) throw new UserError('Use at most ' + o.max + ' numbers so the drawing stays readable.');
+  return parts.map(p => {
+    if (!/^-?\d+$/.test(p)) throw new UserError('"' + p + '" is not a whole number. Use numbers like 4, 7, 12.');
+    const n = Number(p);
+    if (n < o.lo || n > o.hi) throw new UserError('Keep each number between ' + o.lo + ' and ' + o.hi + '.');
+    return n;
+  });
+}
+function parseNum(s, lo, hi, what) {
+  const t = String(s == null ? '' : s).trim();
+  if (!/^-?\d+$/.test(t)) throw new UserError((what || 'The value') + ' must be one whole number.');
+  const n = Number(t);
+  if (n < lo || n > hi) throw new UserError((what || 'The value') + ' must be between ' + lo + ' and ' + hi + '.');
+  return n;
+}
+function parseText(s, o) {
+  o = Object.assign({ min: 1, max: 12, re: /^[a-z]*$/, what: 'Text', allowed: 'small letters a to z' }, o || {});
+  const t = String(s == null ? '' : s).trim().toLowerCase().replace(/\s+/g, '');
+  if (t.length < o.min) throw new UserError(o.what + ' needs at least ' + o.min + ' character' + (o.min > 1 ? 's' : '') + '.');
+  if (t.length > o.max) throw new UserError(o.what + ': use at most ' + o.max + ' characters so the drawing stays readable.');
+  if (!o.re.test(t)) throw new UserError(o.what + ': use only ' + o.allowed + '.');
+  return t;
+}
+function parseWords(s, o) {
+  o = Object.assign({ min: 1, max: 6, maxLen: 8 }, o || {});
+  const w = tokens(String(s == null ? '' : s).toLowerCase());
+  if (w.length < o.min) throw new UserError('Type at least ' + o.min + ' word' + (o.min > 1 ? 's' : '') + '.');
+  if (w.length > o.max) throw new UserError('Use at most ' + o.max + ' words.');
+  w.forEach(x => {
+    if (!/^[a-z]+$/.test(x)) throw new UserError('"' + x + '": use only letters a to z.');
+    if (x.length > o.maxLen) throw new UserError('"' + x + '" is long. Keep words to ' + o.maxLen + ' letters.');
+  });
+  return w;
+}
+function parseGrid(s, o) {
+  o = Object.assign({ chars: '01', max: 8 }, o || {});
+  const rows = String(s == null ? '' : s).split(/[\n\/|]+/).map(r => r.replace(/[\s,"'\[\]]/g, '')).filter(Boolean);
+  if (!rows.length) throw new UserError('Type the grid: one row per line.');
+  if (rows.length > o.max) throw new UserError('Use at most ' + o.max + ' rows.');
+  const w = rows[0].length;
+  if (w > o.max) throw new UserError('Use at most ' + o.max + ' cells per row.');
+  rows.forEach((r, i) => {
+    if (r.length !== w) throw new UserError('Row ' + (i + 1) + ' has ' + r.length + ' cells, row 1 has ' + w + '. All rows need the same length.');
+    for (const ch of r) if (!o.chars.includes(ch)) throw new UserError('Row ' + (i + 1) + ': "' + ch + '" is not allowed. Use only ' + o.chars.split('').join(' ') + '.');
+  });
+  return rows;
+}
+function parseTreeList(s) {
+  const t = tokens(s);
+  if (!t.length) throw new UserError('Type the tree level by level, for example 1, 2, 3, None, 4.');
+  const vals = t.map(x => {
+    if (/^(none|null|x|-)$/i.test(x)) return null;
+    if (!/^-?\d+$/.test(x)) throw new UserError('"' + x + '": use whole numbers or None.');
+    const n = Number(x);
+    if (n < -99 || n > 999) throw new UserError('Keep values between -99 and 999.');
+    return n;
+  });
+  if (vals[0] === null) throw new UserError('The first value is the root. It cannot be None.');
+  if (vals.filter(v => v !== null).length > 15) throw new UserError('Use at most 15 nodes so the tree stays readable.');
+  const nodes = [{ v: vals[0], l: null, r: null }];
+  const q = [0];
+  let i = 1;
+  while (q.length && i < vals.length) {
+    const p = q.shift();
+    for (const side of ['l', 'r']) {
+      if (i >= vals.length) break;
+      const v = vals[i++];
+      if (v !== null) { nodes.push({ v, l: null, r: null }); nodes[p][side] = nodes.length - 1; q.push(nodes.length - 1); }
+    }
+  }
+  if (i < vals.length && vals.slice(i).some(v => v !== null)) throw new UserError('Some values have no parent. Check the None places.');
+  return { nodes, list: vals };
+}
+function treeListPy(list) {
+  let end = list.length;
+  while (end > 0 && list[end - 1] === null) end--;
+  return '[' + list.slice(0, end).map(v => (v === null ? 'None' : String(v))).join(', ') + ']';
+}
+
+/* ---------- lessons part 1 ---------- */
+const LESSONS = [];
+const lesson = o => { LESSONS.push(o); };
+const allCls = (n, c) => fill(0, n - 1, c);
+
+lesson({
+  id: 'python-basics', title: 'Python for interviews', short: 'Python basics',
+  what: 'The small set of Python tools you use in almost every interview answer.',
+  life: 'A toolbox: a list is a row of numbered boxes, a dict is a set of labelled drawers, a set is a bag that never holds the same thing twice.',
+  demos: [{
+    name: 'List, dict, set',
+    inputs: [
+      { id: 'nums', label: 'Numbers', def: '5, 3, 8, 3' },
+      { id: 'words', label: 'Words', def: 'go is fun' }
+    ],
+    parse: v => ({ nums: parseNums(v.nums, { max: 8, lo: 0, hi: 99 }), words: parseWords(v.words, { max: 5, maxLen: 8 }) }),
+    code: a => [
+      'from collections import Counter',
+      '',
+      'nums = ' + pyc(a.nums),
+      'nums.append(1)            # add at the end',
+      'nums.sort()               # smallest first, in place',
+      'first_two = nums[:2]      # slice: a new list',
+      'count = Counter(nums)     # value -> how many times',
+      'pos = {}',
+      'for i, x in enumerate(nums):',
+      '    pos[x] = i            # key -> value',
+      'seen = set(nums)          # each value once',
+      'has_8 = 8 in seen         # one quick check',
+      'words = "' + a.words.join(' ') + '".split()',
+      'lens = [len(w) for w in words]',
+      'pairs = list(zip(words, lens))',
+      'words.sort(key=len, reverse=True)'
+    ].join('\n'),
+    trace(a, R) {
+      const nums = a.nums.slice();
+      let first2 = null, count = null, pos = null, seen = null, words = null, lens = null, pairs = null;
+      const vv = {};
+      const parts = (o) => {
+        o = o || {};
+        const p = [A('nums', nums, { cls: o.n, ptr: o.np })];
+        if (first2) p.push(A('first_two', first2, { cls: o.f }));
+        if (count) p.push(M('count (Counter)', count.map(([k, c]) => [String(k), c]), o.c));
+        if (pos) p.push(M('pos (dict)', pos.map(([k, i]) => [String(k), i]), o.p));
+        if (seen) p.push(M('seen (set)', seen.map(k => [String(k)]), o.s));
+        if (Object.keys(vv).length) p.push(V(Object.assign({}, vv)));
+        if (words) p.push(A('words', words, { cls: o.w }));
+        if (lens) p.push(A('lens', lens, { cls: o.l }));
+        if (pairs) p.push(M('pairs', pairs.map(([w, n]) => ["('" + w + "', " + n + ')']), o.pr));
+        return p;
+      };
+      R.add('nums = ', 'nums is a list: ' + nums.length + ' items in a row. The first item has index 0.', parts());
+      nums.push(1);
+      R.add('nums.append', 'append(1) puts 1 after the last item. Nothing else moves, so it is fast.', parts({ n: { [nums.length - 1]: 'on' } }));
+      nums.sort((x, y) => x - y);
+      R.add('nums.sort', 'sort() puts the items in order, smallest first. It changes nums itself.', parts({ n: allCls(nums.length, 'on') }));
+      first2 = nums.slice(0, 2);
+      R.add('first_two', 'nums[:2] copies index 0 and 1 into a new list. nums does not change.', parts({ n: { 0: 'on', 1: 'on' }, f: { 0: 'ok', 1: 'ok' } }));
+      count = [];
+      nums.forEach(x => { const e = count.find(c => c[0] === x); if (e) e[1]++; else count.push([x, 1]); });
+      const rep = count.find(c => c[1] > 1);
+      R.add('Counter(nums)', rep ? 'Counter counts each value. ' + rep[0] + ' appears ' + rep[1] + ' times.' : 'Counter counts each value. Here each value appears once.',
+        parts({ c: rep ? { [String(rep[0])]: 'on' } : {} }));
+      pos = [];
+      R.add('pos = {}', 'pos is an empty dict. It will map a value to its index.', parts());
+      nums.forEach((x, i) => {
+        vv.i = i; vv.x = x;
+        R.add('enumerate(nums)', 'enumerate gives the index and the item together: i = ' + i + ', x = ' + x + '.', parts({ n: { [i]: 'on' }, np: { i } }));
+        const e = pos.find(p => p[0] === x);
+        if (e) e[1] = i; else pos.push([x, i]);
+        R.add('pos[x] = i', e ? 'pos[' + x + '] = ' + i + '. Key ' + x + ' was already there, so its old value is replaced.' : 'pos[' + x + '] = ' + i + '. New key ' + x + ', value ' + i + '.',
+          parts({ n: { [i]: 'on' }, np: { i }, p: { [String(x)]: 'on' } }));
+      });
+      seen = Array.from(new Set(nums)).sort((x, y) => x - y);
+      R.add('seen = set', seen.length < nums.length ? 'set(nums) keeps each value once. The repeated values are gone. A set has no fixed order.' : 'set(nums) keeps each value once. A set has no fixed order.', parts({ s: Object.fromEntries(seen.map(k => [String(k), 'ok'])) }));
+      const has8 = seen.includes(8);
+      vv.has_8 = pyr(has8);
+      R.add('has_8', '"8 in seen" asks the set directly. No loop over the items. Answer: ' + pyr(has8) + '.', parts({ s: has8 ? { 8: 'ok' } : {} }));
+      words = a.words.slice();
+      R.add('.split()', 'split() cuts the text at the spaces into a list of words.', parts({ w: allCls(words.length, 'ok') }));
+      lens = words.map(w => w.length);
+      R.add('lens = [', 'A list comprehension: for each word w, add len(w) to a new list.', parts({ l: allCls(lens.length, 'ok') }));
+      pairs = words.map((w, i) => [w, lens[i]]);
+      R.add('zip(words', 'zip walks both lists side by side: item 0 with item 0, item 1 with item 1, and so on.', parts({ pr: Object.fromEntries(pairs.map(([w, n]) => ["('" + w + "', " + n + ')', 'ok'])) }));
+      words.sort((x, y) => y.length - x.length);
+      R.add('key=len', 'key=len sorts by length. reverse=True puts the longest first. Words of equal length keep their order.', parts({ w: allCls(words.length, 'on') }));
+      return { nums, count, pos, words };
+    }
+  }],
+  cost: [['list', 'a[i], append, pop() at the end: 1 step. insert, pop(0), "x in list": they walk the list, n steps.'],
+    ['dict, set', 'Add, find, delete by key: about 1 step each.'],
+    ['sort', 'sorted(a) and a.sort(): about n log n steps.']],
+  use: 'Every problem. Know these by heart so you think about the idea, not the syntax.',
+  problems: ['Contains Duplicate (LeetCode 217)', 'Valid Anagram (LeetCode 242)', 'Top K Frequent Elements (LeetCode 347)'],
+  mistakes: ['a.sort() returns None. Use sorted(a) when you need the new list.',
+    'Changing a list while you loop over it. Loop over a copy, or build a new list.',
+    'Using a list for "have I seen this?" checks. Use a set: it is much faster.'],
+  extra: { title: 'Cheat sheet', code: [
+    'from collections import Counter, defaultdict, deque',
+    'import heapq',
+    '',
+    '# slicing: a[start:stop:step], stop not included',
+    'a = [10, 20, 30, 40]',
+    'a[1:3]        # [20, 30]',
+    'a[::-1]       # reversed copy: [40, 30, 20, 10]',
+    'a[-1]         # last item: 40',
+    '',
+    '# loops',
+    'for i, x in enumerate(a): ...       # index and item',
+    'for x, y in zip(a, a[1:]): ...      # neighbours: (10, 20), (20, 30) ...',
+    'for i in range(len(a) - 1, -1, -1): ...  # indexes backwards',
+    '',
+    '# sorting',
+    'people = [("ann", 31), ("bob", 25)]',
+    'people.sort(key=lambda p: p[1])     # by age',
+    'words = ["hi", "abc", "ok"]',
+    'sorted(words, key=lambda w: (-len(w), w))  # [\'abc\', \'hi\', \'ok\']',
+    '',
+    '# dict tools',
+    'count = Counter("banana")           # {\'a\': 3, \'n\': 2, \'b\': 1}',
+    'count.most_common(1)                # [(\'a\', 3)]',
+    'groups = defaultdict(list)          # missing key starts as []',
+    'groups["fruit"].append("apple")',
+    'd = {}',
+    'd.get("x", 0)                       # 0 when "x" is missing',
+    '',
+    '# strings',
+    '"a,b,c".split(",")                  # [\'a\', \'b\', \'c\']',
+    '"-".join(["a", "b"])                # \'a-b\'',
+    '"Hi".lower(), "hi".upper()',
+    '"a1".isalnum(), "7".isdigit(), "x".isalpha()',
+    'ord("a"), chr(97)                   # 97, \'a\'',
+    '',
+    '# queue and heap',
+    'q = deque([1, 2])',
+    'q.append(3); q.popleft()            # 1',
+    'h = []',
+    'heapq.heappush(h, 5); heapq.heappop(h)  # smallest first',
+    'heapq.heappush(h, -5)               # max-heap trick: push negatives'
+  ].join('\n') }
+});
+
+lesson({
+  id: 'big-o', title: 'Big O: how work grows', short: 'Big O',
+  what: 'Big O says how the number of steps grows when the input gets bigger.',
+  life: 'Finding a name: asking one known person is O(1); checking every desk is O(n); asking every person about every other person is O(n²).',
+  demos: [{
+    name: 'Watch the work grow',
+    inputs: [{ id: 'n', label: 'Largest n', def: '16', type: 'range', min: 4, max: 40 }],
+    parse: v => ({ n: parseNum(v.n, 4, 40, 'n') }),
+    code: () => [
+      'def first(a):               # O(1): one step, any size',
+      '    return a[0]',
+      '',
+      'def halve(n):               # O(log n): cut in half each time',
+      '    steps = 0',
+      '    while n > 1:',
+      '        n //= 2',
+      '        steps += 1',
+      '    return steps',
+      '',
+      'def total(a):               # O(n): touch each item once',
+      '    s = 0',
+      '    for x in a:',
+      '        s += x',
+      '    return s',
+      '',
+      'def sort_it(a):             # O(n log n): a good sort',
+      '    return sorted(a)',
+      '',
+      'def pairs(a):               # O(n^2): every item with every item',
+      '    count = 0',
+      '    for x in a:',
+      '        for y in a:',
+      '            count += 1',
+      '    return count'
+    ].join('\n'),
+    trace(a, R) {
+      const N = a.n;
+      const lg = n => Math.log2(Math.max(n, 1));
+      const f = n => [1, lg(n), n, n * lg(n), n * n];
+      const names = ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²)'];
+      const max = N * N;
+      const bars = (n, focus) => ({ t: 'bars', name: 'steps when n = ' + n, rows: f(n).map((v, i) => ({ label: names[i], v: Math.round(v), w: v / max, cls: i === focus ? 'on' : (i === 4 ? 'bad' : '') })) });
+      const halveSteps = Math.floor(lg(N));
+      R.add('# O(1)', 'first(a) does 1 step. It does not matter if a has ' + N + ' items or a million.', [bars(N, 0)]);
+      R.add('# O(log n)', 'halve(' + N + ') cuts in half until 1 is left: ' + halveSteps + ' steps. Doubling n adds only 1 step.', [bars(N, 1)]);
+      R.add('# O(n):', 'total(a) looks at each of the ' + N + ' items once: ' + N + ' steps.', [bars(N, 2)]);
+      R.add('# O(n log n)', 'A good sort of ' + N + ' items takes about ' + N + ' × ' + lg(N).toFixed(1) + ' ≈ ' + Math.round(N * lg(N)) + ' steps.', [bars(N, 3)]);
+      R.add('# O(n^2)', 'pairs(a) matches every item with every item: ' + N + ' × ' + N + ' = ' + N * N + ' steps.', [bars(N, 4)]);
+      for (let n = 1; n <= N; n++) {
+        R.add(null, 'n = ' + n + ': O(n²) needs ' + n * n + ' steps, O(n) needs ' + n + ', O(log n) about ' + Math.round(lg(n)) + '.', [bars(n, -1)]);
+      }
+      R.add(null, 'Double n and O(n) doubles, but O(n²) grows 4 times. With n = 100,000, n² is 10 billion steps: far too slow.', [bars(N, 4)]);
+      return f(N).map(Math.round);
+    }
+  }],
+  cost: [['Rule of thumb', 'Python does roughly 10 million simple steps per second.'],
+    ['n up to 1,000,000', 'you need O(n) or O(n log n).'],
+    ['n up to about 3,000', 'O(n²) is still fine.']],
+  use: 'Say the cost of every idea out loud: "this is O(n) time and O(n) extra space". Interviewers expect it after each solution.',
+  problems: ['Two Sum (LeetCode 1): O(n²) pairs vs O(n) with a dict', 'Contains Duplicate (LeetCode 217): O(n²), O(n log n), O(n)', 'Best Time to Buy and Sell Stock (LeetCode 121)'],
+  mistakes: ['Forgetting hidden loops: "x in list", list.index, s[a:b] and list.pop(0) each walk the data.',
+    'Counting only time. Also say the extra space you use (a dict of n items is O(n) space).',
+    'Keeping constants: O(2n) is just O(n).']
+});
+
+lesson({
+  id: 'arrays', title: 'Arrays (Python lists)', short: 'Arrays',
+  what: 'A list keeps items in a row. You can jump to any position by its index.',
+  life: 'Numbered seats in a cinema row: you go straight to seat 7, but fitting a new person in the middle means everyone after them moves one seat.',
+  demos: [{
+    name: 'Index, append, insert',
+    inputs: [
+      { id: 'nums', label: 'List', def: '10, 20, 30, 40' },
+      { id: 'at', label: 'Insert at index', def: '1' },
+      { id: 'val', label: 'Value', def: '15' }
+    ],
+    parse(v) {
+      const nums = parseNums(v.nums, { max: 9, lo: 0, hi: 99 });
+      return { nums, at: parseNum(v.at, 0, nums.length, 'Insert index'), val: parseNum(v.val, 0, 99, 'Value') };
+    },
+    code: a => [
+      'a = ' + pyc(a.nums),
+      'x = a[' + Math.min(2, a.nums.length - 1) + ']                  # jump straight to the index',
+      'a.append(50)              # add at the end',
+      'a.insert(' + a.at + ', ' + a.val + ')' + ' '.repeat(Math.max(1, 12 - String(a.at).length - String(a.val).length)) + '# make room, then place',
+      'a.pop(' + a.at + ')                  # take out, then close the gap'
+    ].join('\n'),
+    trace(a, R) {
+      const arr = a.nums.slice();
+      const k = Math.min(2, arr.length - 1);
+      R.add('a = [', 'A list of ' + arr.length + ' items. The number above each box is its index.', [A('a', arr)]);
+      R.add('x = a[', 'a[' + k + '] jumps straight to box ' + k + '. No searching: 1 step, O(1).', [A('a', arr, { cls: { [k]: 'on' } }), V({ x: arr[k] })]);
+      arr.push(50);
+      R.add('a.append', 'append puts 50 after the last item. Nothing else moves: O(1).', [A('a', arr, { cls: { [arr.length - 1]: 'ok' } })]);
+      arr.push('');
+      R.add('a.insert', 'To insert at index ' + a.at + ', Python first adds an empty box at the end.', [A('a', arr, { cls: { [arr.length - 1]: 'ghost' } })]);
+      let moves = 0;
+      for (let j = arr.length - 1; j > a.at; j--) {
+        arr[j] = arr[j - 1]; arr[j - 1] = ''; moves++;
+        R.add('a.insert', 'Move ' + arr[j] + ' from index ' + (j - 1) + ' to ' + j + '. (' + moves + ' move' + (moves > 1 ? 's' : '') + ' so far)', [A('a', arr, { cls: { [j]: 'on', [j - 1]: 'ghost' } })]);
+      }
+      arr[a.at] = a.val;
+      R.add('a.insert', 'Now index ' + a.at + ' is free. Put ' + a.val + ' there. It took ' + moves + ' moves: inserting is O(n).', [A('a', arr, { cls: { [a.at]: 'ok' } })]);
+      const removed = arr[a.at];
+      R.add('a.pop(', 'pop(' + a.at + ') takes out ' + removed + '.', [A('a', arr, { cls: { [a.at]: 'bad' } })]);
+      arr[a.at] = '';
+      moves = 0;
+      for (let j = a.at; j < arr.length - 1; j++) {
+        arr[j] = arr[j + 1]; arr[j + 1] = ''; moves++;
+        R.add('a.pop(', 'Close the gap: move ' + arr[j] + ' from index ' + (j + 1) + ' to ' + j + '.', [A('a', arr, { cls: { [j]: 'on', [j + 1]: 'ghost' } }), V({ removed })]);
+      }
+      arr.pop();
+      R.add('a.pop(', 'The list is one shorter. ' + moves + ' items moved. Removing from the middle is O(n); pop() from the end is O(1).', [A('a', arr), V({ removed })]);
+      return arr;
+    }
+  }],
+  cost: [['a[i], a[i] = x', '1 step: O(1).'], ['append, pop()', 'at the end: O(1).'], ['insert, pop(i), remove(x)', 'items shift: O(n).'], ['x in a', 'looks at each item: O(n).']],
+  use: 'Most problems give you a list. Think about the index: can you solve it in one pass from left to right, keeping a few variables?',
+  problems: ['Best Time to Buy and Sell Stock (LeetCode 121)', 'Move Zeroes (LeetCode 283)', 'Product of Array Except Self (LeetCode 238)'],
+  mistakes: ['Off by one: the last index is len(a) - 1, and range(n) stops before n.',
+    'Inserting or popping at the front inside a loop: that makes the whole thing O(n²).',
+    'Using a[i + 1] on the last item: IndexError. Check the edge first.']
+});
+
+lesson({
+  id: 'strings', title: 'Strings', short: 'Strings',
+  what: 'A string is a row of characters that can never change after it is made.',
+  life: 'A printed label: to fix a letter you print a new label. You do not paint over the old one.',
+  demos: [{
+    name: 'Immutable, then build with join',
+    inputs: [{ id: 's', label: 'Word', def: 'cat' }],
+    parse: v => ({ s: parseText(v.s, { max: 10, what: 'Word' }) }),
+    code: a => [
+      's = "' + a.s + '"',
+      'try:',
+      '    s[0] = "b"              # try to change one letter',
+      'except TypeError:',
+      '    print("strings cannot change")',
+      't = "b" + s[1:]             # build a NEW string',
+      'parts = []',
+      'for ch in reversed(s):',
+      '    parts.append(ch)        # cheap: add to a list',
+      'rev = "".join(parts)        # join once at the end',
+      'print(rev)'
+    ].join('\n'),
+    trace(a, R) {
+      const s = a.s.split('');
+      R.add('s = "', 'A string is a row of characters with indexes, like a list.', [A('s', s)]);
+      R.add('s[0] = ', 'But you cannot change a character. Strings are immutable (cannot change).', [A('s', s, { cls: { 0: 'bad' } })]);
+      R.add('except TypeError', 'Python stops with TypeError. s is still "' + a.s + '".', [A('s', s, { cls: { 0: 'bad' } }), OUT('printed', 'strings cannot change')]);
+      const t = ('b' + a.s.slice(1)).split('');
+      R.add('t = "b"', 's[1:] copies "' + a.s.slice(1) + '". Then + makes a brand-new string. s itself is untouched.', [A('s', s, { cls: fill(1, s.length - 1, 'on') }), A('t (new)', t, { cls: allCls(t.length, 'ok') })]);
+      const parts = [];
+      R.add('parts = []', 'To build a string step by step, collect pieces in a list first.', [A('s', s), A('parts', parts)]);
+      for (let i = s.length - 1; i >= 0; i--) {
+        R.add('for ch in reversed', 'reversed(s) gives the characters from the end: ch = "' + s[i] + '".', [A('s', s, { cls: { [i]: 'on' }, ptr: { ch: i } }), A('parts', parts)]);
+        parts.push(s[i]);
+        R.add('parts.append', 'Add "' + s[i] + '" to the list. Adding to a list is cheap.', [A('s', s, { cls: { [i]: 'on' }, ptr: { ch: i } }), A('parts', parts, { cls: { [parts.length - 1]: 'ok' } })]);
+      }
+      const rev = parts.join('');
+      R.add('"".join', 'join glues all pieces once: O(n). Doing rev = rev + ch in a loop copies the whole string every time.', [A('parts', parts), A('rev', rev.split(''), { cls: allCls(rev.length, 'ok') })]);
+      R.add('print(rev)', 'Prints "' + rev + '". (Shortcut: s[::-1] gives the same.)', [A('rev', rev.split('')), OUT('printed', rev)]);
+      return rev;
+    }
+  }],
+  cost: [['s[i], len(s)', 'O(1).'], ['s + t, s[a:b], s.replace', 'make a new string: O(length).'], ['"".join(parts)', 'O(total length), once.']],
+  use: 'Anagrams, palindromes, parsing, counting letters. Turn the string into a list or a Counter when you need to change or count things.',
+  problems: ['Valid Anagram (LeetCode 242)', 'Valid Palindrome (LeetCode 125)', 'Longest Common Prefix (LeetCode 14)'],
+  mistakes: ['s[0] = "x" raises TypeError. Use list(s), change it, then "".join(...).',
+    'Building with result += ch in a big loop. Collect in a list and join once.',
+    'Forgetting case and spaces: "Race car" needs .lower() and a filter before you compare.']
+});
+
+lesson({
+  id: 'hashing', title: 'Hashing: dict and set', short: 'Hashing',
+  what: 'A hash function turns a key into a bucket number, so a dict can find a key in about one step.',
+  life: 'A coat check: your coat goes on hook 42 and you get ticket 42. You never search all the hooks.',
+  demos: [{
+    name: 'Keys into buckets',
+    inputs: [
+      { id: 'keys', label: 'Keys', def: 'cat, dog, act, bird, fish' },
+      { id: 'find', label: 'Look for', def: 'act' }
+    ],
+    parse: v => ({ keys: parseWords(v.keys, { max: 8, maxLen: 8 }), find: parseText(v.find, { max: 8, what: 'Look for' }) }),
+    code: a => [
+      'SIZE = 8',
+      'buckets = [[] for _ in range(SIZE)]',
+      '',
+      'def toy_hash(key):         # real Python uses a better hash()',
+      '    return sum(ord(ch) for ch in key) % SIZE',
+      '',
+      'def add(key):',
+      '    i = toy_hash(key)',
+      '    if key not in buckets[i]:',
+      '        buckets[i].append(key)    # same bucket = collision',
+      '',
+      'def contains(key):',
+      '    i = toy_hash(key)',
+      '    return key in buckets[i]      # look in one bucket only',
+      '',
+      'for word in ' + pyc(a.keys) + ':',
+      '    add(word)',
+      'print(contains("' + a.find + '"))'
+    ].join('\n'),
+    trace(a, R) {
+      const SIZE = 8;
+      const b = Array.from({ length: SIZE }, () => []);
+      const calc = k => { const codes = k.split('').map(c => c.charCodeAt(0)); const s = codes.reduce((x, y) => x + y, 0); return { s, i: s % SIZE, text: k.split('').map((c, j) => c + '=' + codes[j]).join(' + ') }; };
+      const P = (hl, ic) => [{ t: 'buckets', name: 'buckets', b: b.map(x => x.slice()), hl: hl || {}, icls: ic || {} }];
+      R.add('buckets = [', '8 empty buckets (lists). A dict works like this inside.', P());
+      for (const k of a.keys) {
+        R.add('add(word)', 'add("' + k + '").', P());
+        const h = calc(k);
+        R.add(['def add', 1], 'Hash: ' + h.text + ' = ' + h.s + '. ' + h.s + ' % 8 = ' + h.i + '. Bucket ' + h.i + '.', P({ [h.i]: 'on' }));
+        if (b[h.i].includes(k)) {
+          R.add('if key not in', '"' + k + '" is already in bucket ' + h.i + '. Keys are unique, so nothing is added.', P({ [h.i]: 'on' }, { [h.i + ',' + b[h.i].indexOf(k)]: 'on' }));
+          continue;
+        }
+        const others = b[h.i].slice();
+        b[h.i].push(k);
+        R.add('buckets[i].append', others.length ? 'Collision: bucket ' + h.i + ' already holds ' + others.map(x => '"' + x + '"').join(', ') + '. "' + k + '" joins the same small list.' : 'Bucket ' + h.i + ' was empty. "' + k + '" goes in.',
+          P({ [h.i]: others.length ? 'bad' : 'on' }, { [h.i + ',' + (b[h.i].length - 1)]: 'ok' }));
+      }
+      R.add('print(contains', 'Now look for "' + a.find + '".', P());
+      const h = calc(a.find);
+      R.add(['def contains', 1], 'Same hash: ' + h.text + ' = ' + h.s + ', % 8 = ' + h.i + '. Only bucket ' + h.i + ' can hold it.', P({ [h.i]: 'on' }));
+      let found = false;
+      for (let j = 0; j < b[h.i].length; j++) {
+        const hit = b[h.i][j] === a.find;
+        R.add('return key in buckets', 'Compare "' + a.find + '" with "' + b[h.i][j] + '": ' + (hit ? 'same. Found it.' : 'different.'), P({ [h.i]: 'on' }, { [h.i + ',' + j]: hit ? 'ok' : 'bad' }));
+        if (hit) { found = true; break; }
+      }
+      if (!b[h.i].length) R.add('return key in buckets', 'Bucket ' + h.i + ' is empty, so "' + a.find + '" is not here.', P({ [h.i]: 'on' }));
+      R.add('print(contains', 'Result: ' + pyr(found) + '. We checked ' + (b[h.i].length ? 'one small bucket' : 'one empty bucket') + ', not all ' + a.keys.length + ' keys. That is why dict and set lookups are O(1) on average.', P().concat([OUT('printed', pyr(found))]));
+      return { buckets: b, found };
+    }
+  }, {
+    name: 'Two Sum with a dict',
+    inputs: [
+      { id: 'nums', label: 'nums', def: '2, 7, 11, 15' },
+      { id: 'target', label: 'target', def: '9' }
+    ],
+    parse: v => ({ nums: parseNums(v.nums, { min: 2, max: 10 }), target: parseNum(v.target, -198, 198, 'target') }),
+    code: a => [
+      'def two_sum(nums, target):',
+      '    seen = {}                    # value -> index',
+      '    for i, x in enumerate(nums):',
+      '        need = target - x        # the partner we want',
+      '        if need in seen:',
+      '            return [seen[need], i]',
+      '        seen[x] = i              # remember x for later',
+      '    return []',
+      '',
+      'print(two_sum(' + pyc(a.nums) + ', ' + a.target + '))'
+    ].join('\n'),
+    trace(a, R) {
+      const nums = a.nums, seen = [];
+      const P = (o) => { o = o || {}; return [A('nums', nums, { cls: o.cls, ptr: o.ptr }), M('seen', seen.map(([k, v]) => [String(k), v]), o.m), V(o.v || {})]; };
+      R.add('print(two_sum', 'Find two numbers that add up to ' + a.target + '. Return their indexes.', P());
+      R.add('seen = {}', 'seen remembers numbers we passed: value -> index. Empty at the start.', P());
+      for (let i = 0; i < nums.length; i++) {
+        const x = nums[i], need = a.target - x;
+        R.add('for i, x in', 'i = ' + i + ', x = ' + x + '.', P({ cls: { [i]: 'on' }, ptr: { i }, v: { x } }));
+        R.add('need = target', 'need = ' + a.target + ' - ' + x + ' = ' + need + '. That is the partner we want.', P({ cls: { [i]: 'on' }, ptr: { i }, v: { x, need } }));
+        const e = seen.find(s => s[0] === need);
+        if (e) {
+          R.add('if need in seen', 'Is ' + need + ' in seen? Yes, at index ' + e[1] + '. One dict lookup, no inner loop.', P({ cls: { [i]: 'on', [e[1]]: 'ok' }, ptr: { i }, m: { [String(need)]: 'ok' }, v: { x, need } }));
+          R.add('return [seen', 'Return [' + e[1] + ', ' + i + ']: ' + nums[e[1]] + ' + ' + x + ' = ' + a.target + '.', P({ cls: { [i]: 'ok', [e[1]]: 'ok' }, m: { [String(need)]: 'ok' }, v: { x, need } }).concat([OUT('returns', '[' + e[1] + ', ' + i + ']')]));
+          return [e[1], i];
+        }
+        R.add('if need in seen', 'Is ' + need + ' in seen? No.', P({ cls: { [i]: 'on' }, ptr: { i }, v: { x, need } }));
+        const old = seen.find(s => s[0] === x);
+        if (old) old[1] = i; else seen.push([x, i]);
+        R.add('seen[x] = i', 'Remember ' + x + ' at index ' + i + ', so a later number can find it.', P({ cls: { [i]: 'on' }, ptr: { i }, m: { [String(x)]: 'on' }, v: { x, need } }));
+      }
+      R.add('return []', 'No pair adds up to ' + a.target + '. Return [].', P().concat([OUT('returns', '[]')]));
+      return [];
+    }
+  }],
+  cost: [['dict / set: add, find, delete', 'about 1 step each, O(1) on average.'], ['Two Sum with a dict', 'O(n) time, O(n) extra space. Two loops would be O(n²).'], ['Worst case', 'if every key collides, a lookup walks one long list: O(n). Rare in practice.']],
+  use: 'When you hear "have I seen this before?", "count", "group", or "find the partner", reach for a dict or set.',
+  problems: ['Two Sum (LeetCode 1)', 'Group Anagrams (LeetCode 49)', 'Longest Consecutive Sequence (LeetCode 128)'],
+  mistakes: ['Storing x in seen before checking need: with target 6 and x = 3 you would match 3 with itself.',
+    'Using a list as a key. Keys must not change: use a tuple, like tuple(sorted(word)).',
+    'Reading d[key] for a missing key: KeyError. Use d.get(key, 0) or defaultdict.']
+});
+
+lesson({
+  id: 'two-pointers', title: 'Two pointers', short: 'Two pointers',
+  what: 'Two indexes walk the list, often from both ends toward the middle, to avoid checking every pair.',
+  life: 'Two people searching a sorted bookshelf from both ends: each one steps in only when that helps.',
+  demos: [{
+    name: 'Pair sum in a sorted list',
+    inputs: [
+      { id: 'nums', label: 'Sorted nums', def: '1, 3, 4, 6, 8, 11' },
+      { id: 'target', label: 'target', def: '10' }
+    ],
+    parse(v) {
+      const raw = parseNums(v.nums, { min: 2, max: 12 });
+      const nums = raw.slice().sort((x, y) => x - y);
+      return { nums, sortedForYou: nums.join() !== raw.join(), target: parseNum(v.target, -198, 198, 'target') };
+    },
+    code: a => [
+      'def pair_sum(nums, target):     # nums must be sorted',
+      '    lo, hi = 0, len(nums) - 1',
+      '    while lo < hi:',
+      '        s = nums[lo] + nums[hi]',
+      '        if s == target:',
+      '            return [lo, hi]',
+      '        if s < target:',
+      '            lo += 1             # need bigger: move lo right',
+      '        else:',
+      '            hi -= 1             # need smaller: move hi left',
+      '    return []',
+      '',
+      'print(pair_sum(' + pyc(a.nums) + ', ' + a.target + '))'
+    ].join('\n'),
+    trace(a, R) {
+      const nums = a.nums;
+      let lo = 0, hi = nums.length - 1;
+      const P = (c, extra) => [A('nums', nums, { cls: Object.assign(fill(0, nums.length - 1, 'dim'), fill(lo, hi, ''), c || {}), ptr: { lo, hi } })].concat(extra || []);
+      R.add('lo, hi = 0', 'lo starts at the smallest number, hi at the biggest.' + (a.sortedForYou ? ' (Your list was sorted first. This method needs sorted numbers.)' : ''), P({ [lo]: 'on', [hi]: 'on' }));
+      while (lo < hi) {
+        const s = nums[lo] + nums[hi];
+        R.add('s = nums[lo]', nums[lo] + ' + ' + nums[hi] + ' = ' + s + '.', P({ [lo]: 'on', [hi]: 'on' }, [V({ s, target: a.target })]));
+        if (s === a.target) {
+          R.add('return [lo, hi]', s + ' = target. Found: index ' + lo + ' and ' + hi + '.', P({ [lo]: 'ok', [hi]: 'ok' }, [V({ s }), OUT('returns', '[' + lo + ', ' + hi + ']')]));
+          return [lo, hi];
+        }
+        if (s < a.target) {
+          const old = nums[lo]; lo++;
+          R.add('lo += 1', s + ' is too small. ' + old + ' plus the biggest number is still too small, so ' + old + ' can never work. Move lo right.', P({ [lo - 1]: 'bad', [lo]: 'on', [hi]: 'on' }, [V({ s })]));
+        } else {
+          const old = nums[hi]; hi--;
+          R.add('hi -= 1', s + ' is too big. ' + old + ' plus the smallest number is still too big, so ' + old + ' can never work. Move hi left.', P({ [hi + 1]: 'bad', [lo]: 'on', [hi]: 'on' }, [V({ s })]));
+        }
+      }
+      R.add('return []', 'lo met hi. No pair adds up to ' + a.target + '. Each step threw away one number: O(n).', P({}, [OUT('returns', '[]')]));
+      return [];
+    }
+  }, {
+    name: 'Palindrome check',
+    inputs: [{ id: 's', label: 'Word', def: 'racecar' }],
+    parse: v => ({ s: parseText(v.s, { max: 14, re: /^[a-z0-9]*$/, what: 'Word', allowed: 'letters and digits' }) }),
+    code: a => [
+      'def is_palindrome(s):',
+      '    lo, hi = 0, len(s) - 1',
+      '    while lo < hi:',
+      '        if s[lo] != s[hi]:',
+      '            return False        # mismatch: not a palindrome',
+      '        lo += 1',
+      '        hi -= 1',
+      '    return True',
+      '',
+      'print(is_palindrome("' + a.s + '"))'
+    ].join('\n'),
+    trace(a, R) {
+      const s = a.s.split('');
+      let lo = 0, hi = s.length - 1;
+      const good = {};
+      const P = (c, extra) => [A('s', s, { cls: Object.assign({}, good, c || {}), ptr: lo <= hi ? { lo, hi } : {} })].concat(extra || []);
+      R.add('lo, hi = 0', 'A palindrome reads the same both ways. lo starts at the left end, hi at the right end.', P({ [lo]: 'on', [hi]: 'on' }));
+      while (lo < hi) {
+        if (s[lo] !== s[hi]) {
+          R.add('if s[lo] != s[hi]', '"' + s[lo] + '" and "' + s[hi] + '" are different.', P({ [lo]: 'bad', [hi]: 'bad' }));
+          R.add('return False', 'One mismatch is enough: not a palindrome.', P({ [lo]: 'bad', [hi]: 'bad' }, [OUT('returns', 'False')]));
+          return false;
+        }
+        R.add('if s[lo] != s[hi]', '"' + s[lo] + '" and "' + s[hi] + '" match.', P({ [lo]: 'on', [hi]: 'on' }));
+        good[lo] = 'ok'; good[hi] = 'ok';
+        lo++;
+        R.add('lo += 1', 'Move lo one step right.', P());
+        hi--;
+        R.add('hi -= 1', 'Move hi one step left.', P());
+      }
+      R.add('return True', 'The pointers met in the middle. Every pair matched: palindrome. O(n) time, O(1) space.', P({}, [OUT('returns', 'True')]));
+      return true;
+    }
+  }],
+  cost: [['Time', 'O(n): each step moves a pointer, and they meet after at most n steps.'], ['Space', 'O(1): just two indexes.'], ['If not sorted yet', 'sorting first costs O(n log n).']],
+  use: 'Sorted input, pairs or triples with a target sum, reversing in place, palindromes, removing duplicates in place.',
+  problems: ['Two Sum II - Input Array Is Sorted (LeetCode 167)', 'Valid Palindrome (LeetCode 125)', 'Container With Most Water (LeetCode 11)', '3Sum (LeetCode 15)'],
+  mistakes: ['Using two pointers on an unsorted list for a sum problem. Sort first, or use a dict.',
+    'while lo <= hi instead of lo < hi: the same item gets used twice.',
+    'Moving the wrong pointer. Say why: "too small, so the left number can never work".']
+});
+
+lesson({
+  id: 'sliding-window', title: 'Sliding window', short: 'Sliding window',
+  what: 'Keep a window [left, right] over the list. Grow the right side; shrink the left side when the window breaks a rule.',
+  life: 'A train window: as the train moves, new houses come in on one side and old ones leave on the other.',
+  demos: [{
+    name: 'Longest substring without repeats',
+    inputs: [{ id: 's', label: 'Text', def: 'abcabcbb' }],
+    parse: v => ({ s: parseText(v.s, { max: 14, what: 'Text' }) }),
+    code: a => [
+      'def longest(s):',
+      '    last = {}               # char -> last index seen',
+      '    left = 0',
+      '    best = 0',
+      '    for right, ch in enumerate(s):',
+      '        if ch in last and last[ch] >= left:',
+      '            left = last[ch] + 1    # jump past the repeat',
+      '        last[ch] = right',
+      '        best = max(best, right - left + 1)',
+      '    return best',
+      '',
+      'print(longest("' + a.s + '"))'
+    ].join('\n'),
+    trace(a, R) {
+      const s = a.s.split('');
+      const last = [];
+      let left = 0, best = 0, bestStr = '';
+      const get = ch => { const e = last.find(x => x[0] === ch); return e ? e[1] : undefined; };
+      const P = (right, c, m) => {
+        const cls = {};
+        if (right >= left) Object.assign(cls, fill(left, right, 'on'));
+        Object.assign(cls, c || {});
+        const ptr = { left };
+        if (right >= 0) ptr.right = right;
+        return [A('s', s, { cls, ptr }), M('last', last.map(([k, v]) => ["'" + k + "'", v]), m), V({ left, best, window: right >= left ? "'" + a.s.slice(left, right + 1) + "'" : "''", 'best one': "'" + bestStr + "'" })];
+      };
+      R.add('last = {}', 'The window is s[left : right + 1]. It must never hold the same letter twice.', P(-1));
+      if (!s.length) { R.add('return best', 'Empty text: 0.', P(-1)); return 0; }
+      for (let right = 0; right < s.length; right++) {
+        const ch = s[right];
+        R.add('for right, ch', 'right = ' + right + ': the window takes in "' + ch + '".', P(right, { [right]: 'on' }));
+        const p = get(ch);
+        if (p !== undefined && p >= left) {
+          R.add('if ch in last', '"' + ch + '" is already in the window at index ' + p + '. Repeat!', P(right, { [p]: 'bad', [right]: 'bad' }, { ["'" + ch + "'"]: 'bad' }));
+          left = p + 1;
+          R.add('left = last[ch]', 'Move left to ' + left + ', just past the old "' + ch + '". The repeat is out of the window.', P(right, { [right]: 'on' }));
+        }
+        const e = last.find(x => x[0] === ch);
+        if (e) e[1] = right; else last.push([ch, right]);
+        R.add('last[ch] = right', 'Remember: "' + ch + '" was last seen at index ' + right + '.', P(right, {}, { ["'" + ch + "'"]: 'on' }));
+        const len = right - left + 1;
+        if (len > best) { best = len; bestStr = a.s.slice(left, right + 1); R.add('best = max', 'Window length ' + len + ' is a new best.', P(right, fill(left, right, 'ok'))); }
+        else R.add('best = max', 'Window length ' + len + '. Best stays ' + best + '.', P(right));
+      }
+      R.add('return best', 'Done in one pass: ' + best + ' ("' + bestStr + '"). Each letter enters and leaves the window at most once: O(n).', P(s.length - 1).concat([OUT('returns', best)]));
+      return best;
+    }
+  }],
+  cost: [['Time', 'O(n): right moves n times, left only moves forward.'], ['Space', 'O(k): k = different characters in the window.']],
+  use: 'The words "substring", "subarray", "contiguous", "longest / shortest with a rule", "at most k".',
+  problems: ['Longest Substring Without Repeating Characters (LeetCode 3)', 'Minimum Window Substring (LeetCode 76)', 'Longest Repeating Character Replacement (LeetCode 424)'],
+  mistakes: ['Forgetting "last[ch] >= left": an old copy outside the window must not move left backwards.',
+    'Moving left back: left only ever moves right.',
+    'Window length is right - left + 1, not right - left.']
+});
+
+lesson({
+  id: 'stack', title: 'Stack', short: 'Stack',
+  what: 'A stack is last in, first out: you only add or take at the top.',
+  life: 'A pile of plates: you put a plate on top, and you take the top plate first.',
+  demos: [{
+    name: 'Valid parentheses',
+    inputs: [{ id: 's', label: 'Brackets', def: '{[()]}(' }],
+    parse: v => ({ s: parseText(v.s, { max: 16, re: /^[()[\]{}]*$/, what: 'Brackets', allowed: 'the characters ( ) [ ] { }' }) }),
+    code: a => [
+      'def is_valid(s):',
+      '    pairs = {")": "(", "]": "[", "}": "{"}',
+      '    stack = []',
+      '    for ch in s:',
+      '        if ch in "([{":',
+      '            stack.append(ch)         # opener: push it',
+      '        elif not stack or stack.pop() != pairs[ch]:',
+      '            return False             # wrong or missing opener',
+      '    return not stack                 # everything closed?',
+      '',
+      'print(is_valid("' + a.s + '"))'
+    ].join('\n'),
+    trace(a, R) {
+      const s = a.s.split('');
+      const st = [];
+      const pairs = { ')': '(', ']': '[', '}': '{' };
+      const P = (i, c, sc, extra) => [A('s', s, { cls: Object.assign(i >= 0 ? { [i]: 'on' } : {}, c || {}), ptr: i >= 0 ? { ch: i } : {} }), ST('stack', st, sc)].concat(extra || []);
+      R.add('stack = []', 'Read left to right. Openers wait on the stack until their closer comes.', P(-1));
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if ('([{'.includes(ch)) {
+          st.push(ch);
+          R.add('stack.append(ch)', '"' + ch + '" opens. Push it on top of the stack.', P(i, {}, { [st.length - 1]: 'on' }));
+          continue;
+        }
+        if (!st.length) {
+          R.add('elif not stack', '"' + ch + '" closes, but the stack is empty. Nothing to close.', P(i, { [i]: 'bad' }));
+          R.add('return False', 'Invalid.', P(i, { [i]: 'bad' }, [OUT('returns', 'False')]));
+          return false;
+        }
+        const top = st.pop();
+        if (top !== pairs[ch]) {
+          R.add('elif not stack', 'Pop "' + top + '". It does not match "' + ch + '" (needs "' + pairs[ch] + '").', P(i, { [i]: 'bad' }, {}, [V({ popped: "'" + top + "'" }, { popped: 'bad' })]));
+          R.add('return False', 'Invalid: brackets cross or do not match.', P(i, { [i]: 'bad' }, {}, [OUT('returns', 'False')]));
+          return false;
+        }
+        R.add('elif not stack', 'Pop "' + top + '". It matches "' + ch + '". Both are done.', P(i, { [i]: 'ok' }, {}, [V({ popped: "'" + top + "'" }, { popped: 'ok' })]));
+      }
+      const ok = st.length === 0;
+      R.add('return not stack', ok ? 'The stack is empty: every opener was closed. Valid.' : 'Openers are still waiting on the stack: ' + st.join(' ') + '. Invalid.', P(-1, {}, ok ? {} : allCls(st.length, 'bad'), [OUT('returns', pyr(ok))]));
+      return ok;
+    }
+  }],
+  cost: [['push (append), pop, peek (stack[-1])', 'O(1).'], ['Valid parentheses', 'O(n) time, O(n) space.']],
+  use: 'Matching pairs, "the most recent unfinished thing", undo, nested structures, "next greater element" (monotonic stack), and DFS without recursion.',
+  problems: ['Valid Parentheses (LeetCode 20)', 'Min Stack (LeetCode 155)', 'Daily Temperatures (LeetCode 739)'],
+  mistakes: ['Popping an empty list: IndexError. Check "not stack" first.',
+    'Forgetting the final check: "((" has no wrong closer but is still invalid.',
+    'Using stack[0] for the top. The top is stack[-1].']
+});
+
+/* ---------- lessons part 2 ---------- */
+lesson({
+  id: 'queue', title: 'Queue (deque)', short: 'Queue',
+  what: 'A queue is first in, first out: join at the back, leave from the front.',
+  life: 'A line at a ticket counter: the person who came first is served first.',
+  demos: [{
+    name: 'list.pop(0) vs deque.popleft()',
+    inputs: [{ id: 'nums', label: 'People in line', def: '1, 2, 3, 4, 5' }],
+    parse: v => ({ nums: parseNums(v.nums, { max: 8, lo: 0, hi: 99 }) }),
+    code: a => [
+      'from collections import deque',
+      '',
+      'line = ' + pyc(a.nums),
+      'line.pop(0)          # slow: every item shifts left',
+      'q = deque(' + pyc(a.nums) + ')',
+      'q.popleft()          # fast: take the front, no shifting',
+      'q.append(' + (Math.max.apply(null, a.nums) + 1) + ')          # join at the back',
+      'while q:',
+      '    x = q.popleft()  # serve in arrival order',
+      '    print(x)'
+    ].join('\n'),
+    trace(a, R) {
+      const line = a.nums.slice();
+      R.add('line = ', 'A plain list used as a line of people.', [A('line', line)]);
+      const first = line[0];
+      R.add('# slow', 'pop(0) takes ' + first + ' from the front...', [A('line', line, { cls: { 0: 'bad' } })]);
+      line[0] = '';
+      let moves = 0;
+      for (let j = 0; j < line.length - 1; j++) {
+        line[j] = line[j + 1]; line[j + 1] = ''; moves++;
+        R.add('# slow', '...then every item moves one box left: ' + line[j] + ' goes to index ' + j + '. (' + moves + ' move' + (moves > 1 ? 's' : '') + ')', [A('line', line, { cls: { [j]: 'on', [j + 1]: 'ghost' } })]);
+      }
+      line.pop();
+      R.add('# slow', moves + ' moves for one pop(0). With 100,000 people that is 100,000 moves, every time: O(n).', [A('line', line), V({ moves })]);
+      const q = a.nums.slice();
+      const QP = (c, extra) => [A('q (deque)', q, { cls: c, noidx: true, ptr: q.length ? (q.length > 1 ? { front: 0, back: q.length - 1 } : { 'front/back': 0 }) : {} })].concat(extra || []);
+      R.add('q = deque(', 'A deque (double-ended queue) is built to add and remove at both ends quickly.', QP());
+      R.add('# fast', 'popleft() takes ' + q[0] + ' from the front. Nobody moves: O(1).', QP({ 0: 'bad' }));
+      q.shift();
+      R.add('# fast', 'The front is now ' + q[0] + '. One step.', QP({ 0: 'on' }));
+      const nv = Math.max.apply(null, a.nums) + 1;
+      q.push(nv);
+      R.add('# join at the back', nv + ' joins at the back: O(1).', QP({ [q.length - 1]: 'ok' }));
+      const printed = [];
+      while (q.length) {
+        R.add('while q:', 'The queue is not empty, so serve the next person.', QP({ 0: 'on' }, [OUT('printed', printed.join(' ') || '-')]));
+        const x = q.shift();
+        printed.push(x);
+        R.add('x = q.popleft()', 'Serve ' + x + ', the one who waited longest.', QP({}, [V({ x }), OUT('printed', printed.join(' '))]));
+      }
+      R.add('while q:', 'The queue is empty. Everyone was served in arrival order.', QP({}, [OUT('printed', printed.join(' '))]));
+      return printed;
+    }
+  }],
+  cost: [['deque: append, popleft, appendleft, pop', 'O(1).'], ['list.pop(0), list.insert(0, x)', 'O(n): every item shifts.']],
+  use: 'Breadth-first search, "process in arrival order", level by level, sliding window maximum (with a deque).',
+  problems: ['Number of Recent Calls (LeetCode 933)', 'Implement Queue using Stacks (LeetCode 232)', 'Rotting Oranges (LeetCode 994)'],
+  mistakes: ['Using list.pop(0) in BFS. It works, but it turns O(n) into O(n²).',
+    'deque.pop() takes from the BACK. Use popleft() for a queue.',
+    'Forgetting "from collections import deque".']
+});
+
+lesson({
+  id: 'linked-list', title: 'Linked list', short: 'Linked list',
+  what: 'Each node holds a value and an arrow (next) to the following node. The list is reached from its first node, the head.',
+  life: 'A treasure hunt: each clue tells you where the next clue is. You cannot jump to clue 5; you follow the chain.',
+  demos: [{
+    name: 'Reverse a linked list',
+    inputs: [{ id: 'vals', label: 'Values', def: '1, 2, 3, 4' }],
+    parse: v => ({ vals: parseNums(v.vals, { max: 7, lo: 0, hi: 99 }) }),
+    code: a => [
+      'class Node:',
+      '    def __init__(self, val, next=None):',
+      '        self.val = val',
+      '        self.next = next',
+      '',
+      'def reverse(head):',
+      '    prev = None',
+      '    curr = head',
+      '    while curr:',
+      '        nxt = curr.next      # 1. save the rest',
+      '        curr.next = prev     # 2. turn the arrow back',
+      '        prev = curr          # 3. step prev forward',
+      '        curr = nxt           # 4. step curr forward',
+      '    return prev              # the new head',
+      '',
+      'head = None',
+      'for v in reversed(' + pyc(a.vals) + '):',
+      '    head = Node(v, head)',
+      'new_head = reverse(head)'
+    ].join('\n'),
+    trace(a, R) {
+      const vals = a.vals, n = vals.length;
+      const next = vals.map((_, i) => i + 1);
+      let prev = -1, curr = 0, nxt = null;
+      const name = i => (i < 0 || i >= n ? 'None' : String(vals[i]));
+      const P = (cls, acls) => {
+        const ptr = { prev, curr };
+        if (nxt !== null) ptr.nxt = nxt;
+        return [{ t: 'll', vals, next: next.slice(), ptr, cls: cls || {}, acls: acls || {} }];
+      };
+      R.add('new_head = reverse', 'The list ' + vals.join(' → ') + ' → None. We will turn every arrow around.', P({ 0: 'on' }));
+      R.add('prev = None', 'prev starts at None: nothing is behind the first node yet.', P());
+      R.add('curr = head', 'curr starts at the head, ' + vals[0] + '.', P({ 0: 'on' }));
+      while (curr < n) {
+        R.add('while curr:', 'curr is ' + vals[curr] + ', not None. Keep going.', P({ [curr]: 'on' }));
+        nxt = next[curr];
+        R.add('# 1.', 'Save nxt = ' + name(nxt) + '. Without it, the rest of the list would be lost.', P({ [curr]: 'on' }));
+        next[curr] = prev;
+        R.add('# 2.', 'Turn ' + vals[curr] + "'s arrow back to " + name(prev) + '.', P({ [curr]: 'on' }, { [curr]: 'on' }));
+        prev = curr;
+        R.add('# 3.', 'prev moves to ' + vals[prev] + '.', P({ [prev]: 'ok' }));
+        curr = nxt;
+        R.add('# 4.', 'curr moves to ' + name(curr) + '.', P(curr < n ? { [curr]: 'on' } : {}));
+      }
+      R.add('while curr:', 'curr is None. The loop ends.', P());
+      const out = [];
+      for (let i = prev; i >= 0 && i < n; i = next[i]) out.push(vals[i]);
+      nxt = null;
+      R.add('return prev', 'prev (' + vals[n - 1] + ') is the new head: ' + out.join(' → ') + ' → None. O(n) time, O(1) extra space.', P(allCls(n, 'ok')));
+      return out;
+    }
+  }],
+  cost: [['Go to the k-th node', 'O(k): follow k arrows.'], ['Insert or delete after a node you hold', 'O(1): change one or two arrows.'], ['Reverse', 'O(n) time, O(1) space.']],
+  use: 'The problem gives you a ListNode. Draw boxes and arrows first. Common tools: a dummy head node, slow and fast pointers, reversing a part.',
+  problems: ['Reverse Linked List (LeetCode 206)', 'Merge Two Sorted Lists (LeetCode 21)', 'Linked List Cycle (LeetCode 141)'],
+  mistakes: ['Changing curr.next before saving it: the rest of the list is lost.',
+    'Returning head instead of prev at the end: the old head is now the tail.',
+    'Not handling an empty list (head is None) or a single node.']
+});
+
+lesson({
+  id: 'binary-search', title: 'Binary search', short: 'Binary search',
+  what: 'In a sorted list, look at the middle and throw away the half that cannot hold the answer. Repeat.',
+  life: 'Guess a number from 1 to 100: "higher" or "lower" halves what is left, so 7 guesses are always enough.',
+  demos: [{
+    name: 'lo, mid, hi',
+    inputs: [
+      { id: 'nums', label: 'Sorted nums', def: '2, 5, 8, 12, 16, 23, 38, 56, 72, 91' },
+      { id: 'target', label: 'target', def: '23' }
+    ],
+    parse(v) {
+      const raw = parseNums(v.nums, { max: 14, lo: -99, hi: 999 });
+      const nums = raw.slice().sort((x, y) => x - y);
+      return { nums, sortedForYou: nums.join() !== raw.join(), target: parseNum(v.target, -99, 999, 'target') };
+    },
+    code: a => [
+      'def binary_search(nums, target):',
+      '    lo, hi = 0, len(nums) - 1',
+      '    while lo <= hi:',
+      '        mid = (lo + hi) // 2',
+      '        if nums[mid] == target:',
+      '            return mid',
+      '        if nums[mid] < target:',
+      '            lo = mid + 1     # answer is on the right',
+      '        else:',
+      '            hi = mid - 1     # answer is on the left',
+      '    return -1',
+      '',
+      'print(binary_search(' + pyc(a.nums) + ', ' + a.target + '))'
+    ].join('\n'),
+    trace(a, R) {
+      const nums = a.nums;
+      let lo = 0, hi = nums.length - 1, mid = null, looks = 0;
+      const P = (c, extra) => {
+        const cls = fill(0, nums.length - 1, 'dim');
+        if (lo <= hi) Object.assign(cls, fill(lo, hi, ''));
+        Object.assign(cls, c || {});
+        const ptr = {};
+        if (lo < nums.length) ptr.lo = lo;
+        if (hi >= 0) ptr.hi = hi;
+        if (mid !== null) ptr.mid = mid;
+        return [A('nums', nums, { cls, ptr }), V({ lo, hi, mid: mid === null ? '-' : mid, looks })].concat(extra || []);
+      };
+      R.add('lo, hi = 0', 'Search for ' + a.target + '. The answer, if it exists, is between lo and hi.' + (a.sortedForYou ? ' (Your list was sorted first.)' : ''), P());
+      while (lo <= hi) {
+        R.add('while lo <= hi', (hi - lo + 1) + ' item' + (hi > lo ? 's are' : ' is') + ' still possible.', P());
+        mid = Math.floor((lo + hi) / 2); looks++;
+        R.add('mid = (lo + hi)', 'mid = (' + lo + ' + ' + hi + ') // 2 = ' + mid + '. Look at nums[' + mid + '] = ' + nums[mid] + '.', P({ [mid]: 'on' }));
+        if (nums[mid] === a.target) {
+          R.add('return mid', 'Found ' + a.target + ' at index ' + mid + ' after ' + looks + ' look' + (looks > 1 ? 's' : '') + '. A plain scan could need ' + nums.length + '.', P({ [mid]: 'ok' }, [OUT('returns', mid)]));
+          return mid;
+        }
+        if (nums[mid] < a.target) {
+          const old = mid; lo = mid + 1;
+          R.add('lo = mid + 1', nums[old] + ' < ' + a.target + ', so everything up to index ' + old + ' is too small. Throw away the left half: lo = ' + lo + '.', P({ [old]: 'bad' }));
+        } else {
+          const old = mid; hi = mid - 1;
+          R.add('hi = mid - 1', nums[old] + ' > ' + a.target + ', so everything from index ' + old + ' is too big. Throw away the right half: hi = ' + hi + '.', P({ [old]: 'bad' }));
+        }
+      }
+      mid = null;
+      R.add('return -1', 'lo passed hi: nothing left to check. ' + a.target + ' is not in the list. Return -1.', P({}, [OUT('returns', -1)]));
+      return -1;
+    }
+  }],
+  cost: [['Time', 'O(log n): 1,000,000 items need about 20 looks.'], ['Space', 'O(1).'], ['Python helper', 'bisect.bisect_left(nums, x) gives the first index where x could go.']],
+  use: 'Sorted input, "find the first / last position", or "find the smallest value that works" when you can test a guess with yes / no.',
+  problems: ['Binary Search (LeetCode 704)', 'Search in Rotated Sorted Array (LeetCode 33)', 'Koko Eating Bananas (LeetCode 875)'],
+  mistakes: ['while lo < hi with hi = mid - 1: you skip the last item. Pick one style and keep it.',
+    'lo = mid instead of lo = mid + 1: the loop can run forever.',
+    'Running it on unsorted data.']
+});
+
+lesson({
+  id: 'recursion', title: 'Recursion and the call stack', short: 'Recursion',
+  what: 'A function that calls itself on a smaller problem, until a base case stops it.',
+  life: 'Russian dolls: open a doll, find a smaller doll, and stop when the smallest one does not open.',
+  demos: [{
+    name: 'factorial: stack grows and shrinks',
+    inputs: [{ id: 'n', label: 'n', def: '4' }],
+    parse: v => ({ n: parseNum(v.n, 1, 9, 'n') }),
+    code: a => [
+      'def fact(n):',
+      '    if n <= 1:',
+      '        return 1                  # base case: stop here',
+      '    return n * fact(n - 1)        # smaller problem first',
+      '',
+      'print(fact(' + a.n + '))'
+    ].join('\n'),
+    trace(a, R) {
+      const frames = [];
+      const P = (topCls, extra) => [ST('call stack (top = running now)', frames.slice().reverse(), frames.length ? { 0: topCls || 'on' } : {})].concat(extra || []);
+      R.add('print(fact', 'Call fact(' + a.n + ').', P());
+      function f(n) {
+        frames.push('fact(' + n + ')');
+        R.add('if n <= 1', 'fact(' + n + ') starts. A new box goes on the stack. Is ' + n + ' <= 1? ' + (n <= 1 ? 'Yes.' : 'No.'), P());
+        if (n <= 1) {
+          frames[frames.length - 1] = 'fact(' + n + ') returns 1';
+          R.add('return 1', 'Base case: return 1. No more calls. Now the stack shrinks.', P('ok'));
+          frames.pop();
+          return 1;
+        }
+        frames[frames.length - 1] = 'fact(' + n + ') = ' + n + ' * fact(' + (n - 1) + ')  waiting';
+        R.add('return n * fact', 'fact(' + n + ') needs fact(' + (n - 1) + ') first. It pauses and waits.', P());
+        const r = f(n - 1);
+        frames[frames.length - 1] = 'fact(' + n + ') = ' + n + ' * ' + r + ' = ' + n * r;
+        R.add('return n * fact', 'fact(' + (n - 1) + ') gave back ' + r + '. So fact(' + n + ') = ' + n + ' * ' + r + ' = ' + n * r + '. Return it; its box leaves the stack.', P('ok'));
+        frames.pop();
+        return n * r;
+      }
+      const res = f(a.n);
+      R.add('print(fact', 'Prints ' + res + '. The stack was ' + a.n + ' boxes deep at most. Python stops at about 1000 boxes (RecursionError).', P('', [OUT('printed', res)]));
+      return res;
+    }
+  }, {
+    name: 'fib with memo',
+    inputs: [{ id: 'n', label: 'n', def: '6' }],
+    parse: v => ({ n: parseNum(v.n, 1, 15, 'n') }),
+    code: a => [
+      'def fib(n, memo):',
+      '    if n <= 1:',
+      '        return n                         # base case',
+      '    if n in memo:',
+      '        return memo[n]                   # already known: reuse',
+      '    memo[n] = fib(n - 1, memo) + fib(n - 2, memo)   # solve once',
+      '    return memo[n]                       # hand the answer back',
+      '',
+      'print(fib(' + a.n + ', {}))'
+    ].join('\n'),
+    trace(a, R) {
+      const frames = [], memo = [];
+      let calls = 0;
+      const plainCalls = n => { const f = [1, 1]; for (let i = 2; i <= n; i++) f[i] = f[i - 1] + f[i - 2] + 1; return f[n]; };
+      const P = (topCls, mc) => [ST('call stack (top = running now)', frames.slice().reverse(), frames.length ? { 0: topCls || 'on' } : {}), M('memo', memo.map(([k, v]) => [String(k), v]), mc), V({ calls })];
+      R.add('print(fib', 'fib(n) = fib(n-1) + fib(n-2). Without memory it repeats the same work again and again.', P());
+      function fib(n) {
+        calls++;
+        frames.push('fib(' + n + ')');
+        R.add('if n <= 1', 'Call fib(' + n + ').', P());
+        if (n <= 1) {
+          frames[frames.length - 1] = 'fib(' + n + ') returns ' + n;
+          R.add('# base case', 'Base case: fib(' + n + ') = ' + n + '.', P('ok'));
+          frames.pop();
+          return n;
+        }
+        const hit = memo.find(m => m[0] === n);
+        if (hit) {
+          frames[frames.length - 1] = 'fib(' + n + ') returns ' + hit[1] + ' (memo)';
+          R.add('# already known', 'fib(' + n + ') is already in memo: ' + hit[1] + '. Reuse it. No new calls below this one.', P('ok', { [String(n)]: 'ok' }));
+          frames.pop();
+          return hit[1];
+        }
+        frames[frames.length - 1] = 'fib(' + n + ') = fib(' + (n - 1) + ') + ?';
+        R.add('# solve once', 'fib(' + n + ') is new. First it needs fib(' + (n - 1) + ').', P());
+        const x = fib(n - 1);
+        frames[frames.length - 1] = 'fib(' + n + ') = ' + x + ' + fib(' + (n - 2) + ')';
+        R.add('# solve once', 'fib(' + (n - 1) + ') = ' + x + '. Now fib(' + (n - 2) + ').', P());
+        const y = fib(n - 2);
+        memo.push([n, x + y]);
+        frames[frames.length - 1] = 'fib(' + n + ') = ' + x + ' + ' + y + ' = ' + (x + y);
+        R.add('# hand the answer', 'fib(' + n + ') = ' + x + ' + ' + y + ' = ' + (x + y) + '. Save it in memo and return it.', P('ok', { [String(n)]: 'on' }));
+        frames.pop();
+        return x + y;
+      }
+      const res = fib(a.n);
+      R.add('print(fib', 'fib(' + a.n + ') = ' + res + ' with ' + calls + ' calls. Without memo it would make ' + plainCalls(a.n) + ' calls. Memo turns O(2^n) into O(n).', P().concat([OUT('printed', res)]));
+      return { res, calls };
+    }
+  }],
+  cost: [['Time', 'about (number of calls) × (work per call).'], ['Space', 'the deepest the stack gets: O(depth).'], ['Memo', 'each different input is solved once.']],
+  use: 'Trees, graphs (DFS), backtracking, divide and conquer (merge sort), and top-down dynamic programming. In Python, @functools.cache adds a memo for you.',
+  problems: ['Fibonacci Number (LeetCode 509)', 'Pow(x, n) (LeetCode 50)', 'Maximum Depth of Binary Tree (LeetCode 104)'],
+  mistakes: ['No base case, or a base case that is never reached: RecursionError.',
+    'Using a mutable default like def fib(n, memo={}): it is shared between calls of your tests. Pass it in or use @cache.',
+    'Deep recursion on big input (10,000 levels). Use a loop and your own stack instead.']
+});
+
+lesson({
+  id: 'sorting', title: 'Sorting: merge sort', short: 'Sorting',
+  what: 'Merge sort splits the list in half until pieces have one item, then merges sorted pieces back together.',
+  life: 'Two sorted piles of exam papers: look at the top of each pile, take the smaller one, repeat.',
+  demos: [{
+    name: 'Split, then merge',
+    inputs: [{ id: 'nums', label: 'nums', def: '5, 2, 4, 6, 1, 3' }],
+    parse: v => ({ nums: parseNums(v.nums, { max: 10 }) }),
+    code: a => [
+      'def merge_sort(a):',
+      '    if len(a) <= 1:',
+      '        return a                    # 0 or 1 item: already sorted',
+      '    mid = len(a) // 2',
+      '    left = merge_sort(a[:mid])      # sort the left half',
+      '    right = merge_sort(a[mid:])     # sort the right half',
+      '    return merge(left, right)',
+      '',
+      'def merge(left, right):',
+      '    out = []',
+      '    i = j = 0',
+      '    while i < len(left) and j < len(right):',
+      '        if left[i] <= right[j]:     # take the smaller front item',
+      '            out.append(left[i])',
+      '            i += 1',
+      '        else:',
+      '            out.append(right[j])',
+      '            j += 1',
+      '    out.extend(left[i:])            # one side is used up:',
+      '    out.extend(right[j:])           # copy what is left',
+      '    return out',
+      '',
+      'print(merge_sort(' + pyc(a.nums) + '))'
+    ].join('\n'),
+    trace(a, R) {
+      const view = a.nums.slice();
+      const n = view.length;
+      const done = {};
+      const P = (lo, hi, c, extra) => {
+        const cls = Object.assign({}, done);
+        if (lo !== null) { Object.assign(cls, fill(0, n - 1, 'dim')); Object.assign(cls, fill(lo, hi - 1, '')); }
+        Object.assign(cls, c || {});
+        return [A('the list (piece we work on is bright)', view, { cls })].concat(extra || []);
+      };
+      const show = (lo, hi) => pyr(view.slice(lo, hi));
+      R.add('print(merge_sort', 'Sort ' + pyr(view) + '.', P(null));
+      function ms(lo, hi, depth) {
+        R.add('if len(a) <= 1', 'merge_sort(' + show(lo, hi) + '), depth ' + depth + '.', P(lo, hi, fill(lo, hi - 1, 'on')));
+        if (hi - lo <= 1) {
+          R.add('# 0 or 1 item', 'One item is already sorted. Return it.', P(lo, hi, fill(lo, hi - 1, 'ok')));
+          return;
+        }
+        const mid = lo + Math.floor((hi - lo) / 2);
+        R.add('mid = len(a)', 'Split into ' + show(lo, mid) + ' and ' + show(mid, hi) + '.', P(lo, hi, Object.assign(fill(lo, mid - 1, 'on'), fill(mid, hi - 1, 'q'))));
+        R.add('# sort the left', 'First sort the left half ' + show(lo, mid) + '.', P(lo, mid, fill(lo, mid - 1, 'on')));
+        ms(lo, mid, depth + 1);
+        R.add('# sort the right', 'Left half is sorted. Now the right half ' + show(mid, hi) + '.', P(mid, hi, fill(mid, hi - 1, 'on')));
+        ms(mid, hi, depth + 1);
+        const left = view.slice(lo, mid), right = view.slice(mid, hi), out = [];
+        let i = 0, j = 0;
+        const MP = (c, li, rj) => P(lo, hi, c, [A('left', left, { ptr: i < left.length ? { i } : {}, cls: Object.assign(i > 0 ? fill(0, i - 1, 'dim') : {}, li || {}) }), A('right', right, { ptr: j < right.length ? { j } : {}, cls: Object.assign(j > 0 ? fill(0, j - 1, 'dim') : {}, rj || {}) }), A('out', out, { cls: out.length ? { [out.length - 1]: 'ok' } : {} })]);
+        R.add('return merge(left', 'Both halves are sorted. Merge ' + pyr(left) + ' and ' + pyr(right) + '.', MP({}));
+        while (i < left.length && j < right.length) {
+          if (left[i] <= right[j]) {
+            out.push(left[i]); i++;
+            R.add('out.append(left[i])', 'Compare fronts: ' + left[i - 1] + ' <= ' + right[j] + '. Take ' + left[i - 1] + ' from left.', MP({}, { [i - 1]: 'ok' }));
+          } else {
+            out.push(right[j]); j++;
+            R.add('out.append(right[j])', 'Compare fronts: ' + right[j - 1] + ' < ' + left[i] + '. Take ' + right[j - 1] + ' from right.', MP({}, {}, { [j - 1]: 'ok' }));
+          }
+        }
+        if (i < left.length) { const rest = left.slice(i); out.push.apply(out, rest); i = left.length; R.add('out.extend(left', 'Right is used up. Copy the rest of left: ' + pyr(rest) + '.', MP({})); }
+        if (j < right.length) { const rest = right.slice(j); out.push.apply(out, rest); j = right.length; R.add('out.extend(right', 'Left is used up. Copy the rest of right: ' + pyr(rest) + '.', MP({})); }
+        for (let k = 0; k < out.length; k++) view[lo + k] = out[k];
+        R.add('return out', 'Merged: ' + pyr(out) + '.', P(lo, hi, fill(lo, hi - 1, 'ok')));
+      }
+      ms(0, n, 0);
+      R.add('print(merge_sort', 'Sorted: ' + pyr(view) + '. About log n levels of splitting, n work per level: O(n log n).', P(null, allCls(n, 'ok')));
+      return view;
+    }
+  }],
+  cost: [['Merge sort', 'O(n log n) time, O(n) extra space.'], ['Python sorted() and list.sort()', 'O(n log n) (Timsort), stable: equal items keep their order.'], ['Simple sorts (bubble, insertion)', 'O(n²).']],
+  use: 'In interviews you almost always call sorted(a, key=...). Write merge sort only if asked. Sorting first often makes the rest easy (two pointers, intervals, grouping).',
+  problems: ['Sort an Array (LeetCode 912)', 'Merge Sorted Array (LeetCode 88)', 'Sort Colors (LeetCode 75)', 'Kth Largest Element in an Array (LeetCode 215)'],
+  mistakes: ['a = a.sort() sets a to None.',
+    'Forgetting the leftovers after the merge loop (the two extend lines).',
+    'Saying "sorting is O(n)". It is O(n log n) unless the values are small whole numbers (counting sort).']
+});
+
+/* ---------- trees ---------- */
+const defTree = '1, 2, 3, 4, 5, None, 6';
+lesson({
+  id: 'trees', title: 'Binary trees', short: 'Trees',
+  what: 'Each node has a value and up to two children, left and right. The top node is the root.',
+  life: 'A family tree drawn upside down, where each person has at most two children.',
+  demos: [{
+    name: 'Depth-first (preorder)',
+    inputs: [{ id: 'tree', label: 'Tree, level by level', def: defTree }],
+    parse: v => parseTreeList(v.tree),
+    code: a => [
+      'class Node:',
+      '    def __init__(self, val, left=None, right=None):',
+      '        self.val, self.left, self.right = val, left, right',
+      '',
+      'def preorder(node, out):',
+      '    if node is None:',
+      '        return                       # empty spot: go back',
+      '    out.append(node.val)             # visit me first',
+      '    preorder(node.left, out)         # then my whole left side',
+      '    preorder(node.right, out)        # then my whole right side',
+      '',
+      'def build(vals):                     # level-order list -> tree',
+      '    nodes = [None if v is None else Node(v) for v in vals]',
+      '    kids = iter(nodes[1:])',
+      '    for node in nodes:',
+      '        if node:',
+      '            node.left = next(kids, None)',
+      '            node.right = next(kids, None)',
+      '    return nodes[0]',
+      '',
+      'root = build(' + treeListPy(a.list) + ')',
+      'out = []',
+      'preorder(root, out)',
+      'print(out)'
+    ].join('\n'),
+    trace(a, R) {
+      const nodes = a.nodes, out = [], frames = [], done = {};
+      const P = cur => [{ t: 'tree', name: 'tree', nodes, root: 0, cls: Object.assign({}, done, cur != null ? { [cur]: 'on' } : {}) }, ST('call stack', frames.slice().reverse(), frames.length ? { 0: 'on' } : {}), A('out', out, { cls: out.length ? { [out.length - 1]: 'ok' } : {} })];
+      R.add('preorder(root, out)', 'Depth-first: go as deep as possible down one side before the other. Preorder = me, then left, then right.', P(null));
+      function pre(id, where) {
+        if (id === null) {
+          frames.push('preorder(None)');
+          R.add('# empty spot', 'preorder(None): no node ' + where + '. Return.', P(null));
+          frames.pop();
+          return;
+        }
+        const v = nodes[id].v;
+        frames.push('preorder(' + v + ')');
+        out.push(v); done[id] = 'ok';
+        R.add('# visit me', 'At ' + v + '. Visit it first: out gets ' + v + '.', P(id));
+        R.add('# then my whole left', 'Go into the left side of ' + v + '.', P(id));
+        pre(nodes[id].l, 'left of ' + v);
+        R.add('# then my whole right', 'Left side of ' + v + ' is done. Now its right side.', P(id));
+        pre(nodes[id].r, 'right of ' + v);
+        frames.pop();
+      }
+      pre(0, '');
+      R.add('print(out)', 'Preorder: ' + pyr(out) + '. Each node is visited once: O(n). The stack is as deep as the tree is tall.', P(null).concat([OUT('printed', pyr(out))]));
+      return out;
+    }
+  }, {
+    name: 'Level order (BFS)',
+    inputs: [{ id: 'tree', label: 'Tree, level by level', def: defTree }],
+    parse: v => parseTreeList(v.tree),
+    code: a => [
+      'from collections import deque',
+      '',
+      'class Node:',
+      '    def __init__(self, val, left=None, right=None):',
+      '        self.val, self.left, self.right = val, left, right',
+      '',
+      'def build(vals):                     # level-order list -> tree',
+      '    nodes = [None if v is None else Node(v) for v in vals]',
+      '    kids = iter(nodes[1:])',
+      '    for node in nodes:',
+      '        if node:',
+      '            node.left = next(kids, None)',
+      '            node.right = next(kids, None)',
+      '    return nodes[0]',
+      '',
+      'def level_order(root):',
+      '    if root is None:',
+      '        return []',
+      '    levels = []',
+      '    q = deque([root])',
+      '    while q:',
+      '        level = []',
+      '        for _ in range(len(q)):      # exactly one level',
+      '            node = q.popleft()',
+      '            level.append(node.val)',
+      '            if node.left:',
+      '                q.append(node.left)',
+      '            if node.right:',
+      '                q.append(node.right)',
+      '        levels.append(level)         # this level is done',
+      '    return levels',
+      '',
+      'root = build(' + treeListPy(a.list) + ')',
+      'print(level_order(root))'
+    ].join('\n'),
+    trace(a, R) {
+      const nodes = a.nodes, levels = [], done = {};
+      let q = [0], level = [];
+      const P = cur => {
+        const cls = Object.assign({}, done);
+        q.forEach(id => { cls[id] = 'q'; });
+        if (cur != null) cls[cur] = 'on';
+        return [{ t: 'tree', name: 'tree', nodes, root: 0, cls }, A('q (front on the left)', q.map(id => nodes[id].v), { noidx: true, cls: allCls(q.length, 'q') }), A('level', level), M('levels', levels.map(l => [pyr(l)]))];
+      };
+      R.add('q = deque([root])', 'Breadth-first: visit the tree level by level. Start with the root in the queue.', P(null));
+      while (q.length) {
+        level = [];
+        const size = q.length;
+        R.add('# exactly one level', 'The queue holds ' + size + ' node' + (size > 1 ? 's' : '') + ': exactly one level. Take that many.', P(null));
+        for (let k = 0; k < size; k++) {
+          const id = q.shift();
+          level.push(nodes[id].v); done[id] = 'ok';
+          R.add('node = q.popleft()', 'Take ' + nodes[id].v + ' from the front and add it to this level.', P(id));
+          if (nodes[id].l !== null) { q.push(nodes[id].l); R.add('q.append(node.left)', 'Its left child ' + nodes[nodes[id].l].v + ' joins the back of the queue.', P(id)); }
+          if (nodes[id].r !== null) { q.push(nodes[id].r); R.add('q.append(node.right)', 'Its right child ' + nodes[nodes[id].r].v + ' joins the back of the queue.', P(id)); }
+        }
+        levels.push(level.slice());
+        R.add('# this level is done', 'Level ' + (levels.length - 1) + ' is ' + pyr(level) + '.', P(null));
+      }
+      R.add('return levels', 'Queue empty. Levels: ' + pyr(levels) + '. O(n) time; the queue holds at most one level.', P(null));
+      return levels;
+    }
+  }],
+  cost: [['Visit every node (DFS or BFS)', 'O(n) time.'], ['Space', 'DFS: O(height) for the stack. BFS: O(width) for the queue.']],
+  use: 'Depth, paths, "is it symmetric", "lowest common ancestor": use DFS (recursion). "Level by level", "right side view", "minimum depth": use BFS with a deque.',
+  problems: ['Maximum Depth of Binary Tree (LeetCode 104)', 'Binary Tree Level Order Traversal (LeetCode 102)', 'Invert Binary Tree (LeetCode 226)', 'Diameter of Binary Tree (LeetCode 543)'],
+  mistakes: ['Forgetting the None check: AttributeError on None.left.',
+    'In BFS, reading len(q) again inside the loop. Save the size first, or the levels mix.',
+    'Mixing up preorder (me, left, right), inorder (left, me, right) and postorder (left, right, me).']
+});
+
+lesson({
+  id: 'bst', title: 'Binary search tree', short: 'BST',
+  what: 'A binary tree with a rule: everything on the left is smaller, everything on the right is bigger.',
+  life: 'A "higher or lower" game where every answer sends you down one branch and you never look at the other.',
+  demos: [{
+    name: 'Insert and search',
+    inputs: [
+      { id: 'vals', label: 'Insert in order', def: '8, 3, 10, 1, 6, 14, 4, 7' },
+      { id: 'find', label: 'Search for', def: '7' }
+    ],
+    parse: v => ({ vals: parseNums(v.vals, { max: 12, lo: 0, hi: 999 }), find: parseNum(v.find, 0, 999, 'Search value') }),
+    code: a => [
+      'class Node:',
+      '    def __init__(self, val):',
+      '        self.val = val',
+      '        self.left = self.right = None',
+      '',
+      'def insert(root, val):',
+      '    if root is None:',
+      '        return Node(val)             # empty spot: put it here',
+      '    if val < root.val:',
+      '        root.left = insert(root.left, val)',
+      '    else:',
+      '        root.right = insert(root.right, val)',
+      '    return root',
+      '',
+      'def search(root, val):',
+      '    while root and root.val != val:',
+      '        root = root.left if val < root.val else root.right',
+      '    return root is not None',
+      '',
+      'root = None',
+      'for v in ' + pyc(a.vals) + ':',
+      '    root = insert(root, v)',
+      'print(search(root, ' + a.find + '))'
+    ].join('\n'),
+    trace(a, R) {
+      const full = [];
+      const ins = (arr, v) => { const id = arr.length; arr.push({ v, l: null, r: null }); if (id === 0) return; let c = 0; for (;;) { const side = v < arr[c].v ? 'l' : 'r'; if (arr[c][side] === null) { arr[c][side] = id; return; } c = arr[c][side]; } };
+      a.vals.forEach(v => ins(full, v));
+      const pos = {};
+      let k = 0;
+      const depthOf = {};
+      (function walk(id, d) { if (id === null) return; walk(full[id].l, d + 1); pos[id] = [(k + 0.5) / full.length, d]; k++; walk(full[id].r, d + 1); })(0, 0);
+      const nodes = {};
+      const P = (cls, extra) => [{ t: 'tree', name: 'BST', nodes: clone(nodes), root: Object.keys(nodes).length ? 0 : null, pos, w: Math.max(300, full.length * 52), cls: cls || {} }].concat(extra || []);
+      R.add('root = None', 'Start with an empty tree.', P());
+      a.vals.forEach((v, id) => {
+        R.add('root = insert(root, v)', 'insert(' + v + ').', P());
+        if (id === 0) { nodes[0] = { v, l: null, r: null }; R.add('return Node(val)', 'The tree is empty, so ' + v + ' becomes the root.', P({ 0: 'ok' })); return; }
+        let c = 0;
+        const path = {};
+        for (;;) {
+          const left = v < nodes[c].v;
+          R.add(left ? 'root.left = insert' : 'root.right = insert', v + (left ? ' < ' : ' >= ') + nodes[c].v + ': go ' + (left ? 'left' : 'right') + '.', P(Object.assign({}, path, { [c]: 'on' })));
+          path[c] = 'q';
+          const side = left ? 'l' : 'r';
+          if (nodes[c][side] === null) {
+            nodes[id] = { v, l: null, r: null }; nodes[c][side] = id;
+            R.add('return Node(val)', 'Empty spot. Put ' + v + ' here.', P(Object.assign({}, path, { [id]: 'ok' })));
+            return;
+          }
+          c = nodes[c][side];
+        }
+      });
+      R.add('print(search', 'Search for ' + a.find + '. Each step drops one whole side.', P());
+      let c = 0, looks = 0;
+      const path = {};
+      for (;;) {
+        looks++;
+        if (nodes[c].v === a.find) {
+          R.add('while root and', 'At ' + nodes[c].v + ': found it.', P(Object.assign({}, path, { [c]: 'ok' })));
+          R.add('return root is not None', 'True, after ' + looks + ' node' + (looks > 1 ? 's' : '') + ' out of ' + full.length + '. Cost is the height: O(log n) if the tree is balanced.', P(Object.assign({}, path, { [c]: 'ok' }), [OUT('printed', 'True')]));
+          return true;
+        }
+        const left = a.find < nodes[c].v;
+        R.add('while root and', 'At ' + nodes[c].v + '. Not ' + a.find + '.', P(Object.assign({}, path, { [c]: 'on' })));
+        R.add('root = root.left if', a.find + (left ? ' < ' : ' > ') + nodes[c].v + ': go ' + (left ? 'left' : 'right') + '.', P(Object.assign({}, path, { [c]: 'on' })));
+        path[c] = 'q';
+        const nx = nodes[c][left ? 'l' : 'r'];
+        if (nx === null) {
+          R.add('return root is not None', 'No node there (None). ' + a.find + ' is not in the tree: False.', P(path, [OUT('printed', 'False')]));
+          return false;
+        }
+        c = nx;
+      }
+    }
+  }, {
+    name: 'Validate with a range',
+    inputs: [{ id: 'tree', label: 'Tree, level by level', def: '5, 3, 8, 1, 6, 7, 9' }],
+    parse: v => parseTreeList(v.tree),
+    code: a => [
+      'class Node:',
+      '    def __init__(self, val, left=None, right=None):',
+      '        self.val, self.left, self.right = val, left, right',
+      '',
+      'def build(vals):                     # level-order list -> tree',
+      '    nodes = [None if v is None else Node(v) for v in vals]',
+      '    kids = iter(nodes[1:])',
+      '    for node in nodes:',
+      '        if node:',
+      '            node.left = next(kids, None)',
+      '            node.right = next(kids, None)',
+      '    return nodes[0]',
+      '',
+      'def is_bst(node, low=float("-inf"), high=float("inf")):',
+      '    if node is None:',
+      '        return True                  # empty is fine',
+      '    if not (low < node.val < high):',
+      '        return False                 # outside its allowed range',
+      '    return (is_bst(node.left, low, node.val) and     # left: below me',
+      '            is_bst(node.right, node.val, high))      # right: above me',
+      '',
+      'root = build(' + treeListPy(a.list) + ')',
+      'print(is_bst(root))'
+    ].join('\n'),
+    trace(a, R) {
+      const nodes = a.nodes, cls = {}, tag = {};
+      const n = nodes.length;
+      const P = (cur, c, extra) => [{ t: 'tree', name: 'tree (allowed range under each node)', nodes, root: 0, w: Math.max(320, n * 86), cls: Object.assign({}, cls, cur != null ? { [cur]: c || 'on' } : {}), tag: Object.assign({}, tag) }].concat(extra || []);
+      const rg = (lo, hi) => '(' + showInf(lo) + ', ' + showInf(hi) + ')';
+      R.add('print(is_bst', 'Checking only "left child < me < right child" is not enough. Each node gets a range it must stay inside.', P(null));
+      function go(id, lo, hi, where) {
+        if (id === null) { R.add('# empty is fine', 'No node ' + where + '. Empty is fine: True.', P(null)); return true; }
+        const v = nodes[id].v;
+        tag[id] = rg(lo, hi);
+        const ok = lo < v && v < hi;
+        R.add('if not (low', 'Node ' + v + ' must be inside ' + rg(lo, hi) + '. ' + (ok ? 'It is.' : 'It is not!'), P(id, ok ? 'on' : 'bad'));
+        if (!ok) { cls[id] = 'bad'; R.add('# outside its', v + ' breaks the rule: it sits on the wrong side of an ancestor. Return False.', P(id, 'bad')); return false; }
+        cls[id] = 'ok';
+        R.add('# left: below me', 'Left of ' + v + ': values must be in ' + rg(lo, v) + '.', P(id));
+        const L = go(nodes[id].l, lo, v, 'left of ' + v);
+        if (!L) { R.add('# left: below me', 'The left side of ' + v + ' failed, so ' + v + ' returns False (and skips its right side).', P(id, 'bad')); return false; }
+        R.add('# right: above me', 'Right of ' + v + ': values must be in ' + rg(v, hi) + '.', P(id));
+        const Rr = go(nodes[id].r, v, hi, 'right of ' + v);
+        if (!Rr) R.add('# right: above me', 'The right side of ' + v + ' failed, so ' + v + ' returns False.', P(id, 'bad'));
+        return Rr;
+      }
+      const res = go(0, -Infinity, Infinity, '');
+      R.add('print(is_bst', res ? 'True: every node stayed inside its range. O(n) time.' : 'False: a node broke its range. O(n) time.', P(null, null, [OUT('printed', pyr(res))]));
+      return res;
+    }
+  }],
+  cost: [['Search, insert, delete', 'O(height): O(log n) if balanced, O(n) if it is a straight line (sorted input).'], ['Inorder traversal', 'gives the values in sorted order: O(n).']],
+  use: 'The problem says "BST". Use the left-small / right-big rule to skip half the tree. Inorder gives sorted order (for "k-th smallest").',
+  problems: ['Validate Binary Search Tree (LeetCode 98)', 'Kth Smallest Element in a BST (LeetCode 230)', 'Lowest Common Ancestor of a BST (LeetCode 235)'],
+  mistakes: ['Checking only parent and child: the 6 in the example is bigger than 3 but must also be smaller than 5.',
+    'Using 0 or -1 as the start of the range. Use float("-inf") and float("inf").',
+    'Assuming the tree is balanced when you state the cost.']
+});
+
+lesson({
+  id: 'heap', title: 'Heap (priority queue)', short: 'Heap',
+  what: 'A heap always keeps the smallest item at the front. Adding and removing take about log n steps.',
+  life: 'A hospital waiting room: the most urgent patient is always seen next, whoever arrived first.',
+  demos: [{
+    name: 'Push and pop (min-heap)',
+    inputs: [
+      { id: 'vals', label: 'Push these', def: '5, 3, 8, 1, 9, 2' },
+      { id: 'pops', label: 'Then pop', def: '2' }
+    ],
+    parse(v) { const vals = parseNums(v.vals, { max: 10, lo: 0, hi: 99 }); return { vals, pops: parseNum(v.pops, 0, vals.length, 'Number of pops') }; },
+    code: a => [
+      'def push(heap, x):',
+      '    heap.append(x)                   # add at the end',
+      '    i = len(heap) - 1',
+      '    while i > 0:',
+      '        parent = (i - 1) // 2',
+      '        if heap[parent] <= heap[i]:',
+      '            break                    # parent is smaller: done',
+      '        heap[i], heap[parent] = heap[parent], heap[i]   # sift up',
+      '        i = parent',
+      '',
+      'def pop(heap):',
+      '    top = heap[0]                    # smallest is always at 0',
+      '    last = heap.pop()',
+      '    if heap:',
+      '        heap[0] = last               # move the last item to the top',
+      '        i = 0',
+      '        while True:',
+      '            small = i',
+      '            for c in (2 * i + 1, 2 * i + 2):',
+      '                if c < len(heap) and heap[c] < heap[small]:',
+      '                    small = c',
+      '            if small == i:',
+      '                break                # no child is smaller: done',
+      '            heap[i], heap[small] = heap[small], heap[i]   # sift down',
+      '            i = small',
+      '    return top',
+      '',
+      'h = []',
+      'for x in ' + pyc(a.vals) + ':',
+      '    push(h, x)                       # heapq.heappush(h, x) does this',
+      'print([pop(h) for _ in range(' + a.pops + ')])   # heapq.heappop(h) does this'
+    ].join('\n'),
+    trace(a, R) {
+      const h = [], popped = [];
+      const P = (c, extra) => {
+        c = c || {};
+        const nodes = h.map((v, i) => ({ v, l: 2 * i + 1 < h.length ? 2 * i + 1 : null, r: 2 * i + 2 < h.length ? 2 * i + 2 : null }));
+        const pos = {};
+        let D = 0;
+        h.forEach((_, i) => { const d = Math.floor(Math.log2(i + 1)); D = Math.max(D, d); const kk = i + 1 - Math.pow(2, d); pos[i] = [(kk + 0.5) / Math.pow(2, d), d]; });
+        return [A('heap (a list)', h, { cls: c }), { t: 'tree', name: 'the same list as a tree', nodes, root: h.length ? 0 : null, pos, w: Math.max(260, Math.pow(2, D) * 54), cls: c }, OUT('popped', pyr(popped))].concat(extra || []);
+      };
+      R.add('h = []', 'A heap is a plain list. Read it as a tree: the children of index i are at 2i+1 and 2i+2.', P());
+      for (const x of a.vals) {
+        R.add('push(h, x)', 'push(' + x + ').', P());
+        h.push(x);
+        let i = h.length - 1;
+        R.add('# add at the end', 'Put ' + x + ' at the end, index ' + i + '. In the tree it is a new leaf.', P({ [i]: 'on' }));
+        while (i > 0) {
+          const p = (i - 1) >> 1;
+          R.add('parent = (i - 1)', 'Parent of index ' + i + ' is index ' + p + '. Compare ' + h[p] + ' and ' + h[i] + '.', P({ [i]: 'on', [p]: 'q' }));
+          if (h[p] <= h[i]) { R.add('# parent is smaller', h[p] + ' <= ' + h[i] + ': the order is fine. Stop.', P({ [i]: 'ok' })); break; }
+          const t = h[i]; h[i] = h[p]; h[p] = t;
+          R.add('# sift up', t + ' is smaller than its parent ' + h[i] + '. Swap: ' + t + ' moves up.', P({ [p]: 'on' }));
+          i = p;
+        }
+        if (i === 0) R.add('while i > 0', h[0] + ' is at the top: it is the smallest so far.', P({ 0: 'ok' }));
+      }
+      for (let k = 0; k < a.pops; k++) {
+        R.add('print([pop', 'pop() number ' + (k + 1) + '.', P());
+        const top = h[0];
+        R.add('# smallest is always', 'The smallest, ' + top + ', is at index 0. Keep it to return.', P({ 0: 'ok' }));
+        const last = h.pop();
+        R.add('last = heap.pop()', 'Take the last item, ' + last + ', off the end (cheap).', P({}, [V({ top, last })]));
+        if (h.length) {
+          h[0] = last;
+          R.add('# move the last', 'Put ' + last + ' at the top. It is probably too big there: sift it down.', P({ 0: 'on' }, [V({ top })]));
+          let i = 0;
+          for (;;) {
+            let small = i;
+            const kids = [2 * i + 1, 2 * i + 2].filter(c => c < h.length);
+            kids.forEach(c => { if (h[c] < h[small]) small = c; });
+            const kc = {}; kids.forEach(c => { kc[c] = 'q'; }); kc[i] = 'on';
+            R.add('for c in (2', kids.length ? 'Children of ' + h[i] + ': ' + kids.map(c => h[c]).join(' and ') + '. Smallest of these: ' + h[small] + '.' : h[i] + ' has no children.', P(kc, [V({ top })]));
+            if (small === i) { R.add('# no child is smaller', kids.length ? 'No child is smaller than ' + h[i] + '. Stop.' : 'It is a leaf. Stop.', P({ [i]: 'ok' }, [V({ top })])); break; }
+            const t = h[i]; h[i] = h[small]; h[small] = t;
+            R.add('# sift down', 'Swap: ' + h[i] + ' goes up, ' + t + ' goes down.', P({ [small]: 'on' }, [V({ top })]));
+            i = small;
+          }
+        }
+        popped.push(top);
+        R.add('return top', 'Return ' + top + '.', P({}, [V({ top })]));
+      }
+      R.add('print([pop', a.pops ? 'Popped ' + pyr(popped) + ': always the smallest first. Each push or pop moves along one path: O(log n).' : 'Pushed everything. The smallest, ' + h[0] + ', waits at index 0.', P());
+      return { popped, heap: h.slice() };
+    }
+  }],
+  cost: [['heappush, heappop', 'O(log n).'], ['Look at the smallest (h[0])', 'O(1).'], ['heapq.heapify(list)', 'O(n).'], ['k largest of n items', 'keep a heap of size k: O(n log k).']],
+  use: '"k largest / smallest", "k most frequent", "merge k sorted lists", "always take the cheapest next" (Dijkstra, scheduling). Python heapq is a min-heap; push -x for a max-heap.',
+  problems: ['Kth Largest Element in an Array (LeetCode 215)', 'Top K Frequent Elements (LeetCode 347)', 'Merge k Sorted Lists (LeetCode 23)', 'Find Median from Data Stream (LeetCode 295)'],
+  mistakes: ['Expecting the heap list to be sorted. Only h[0] is guaranteed to be the smallest.',
+    'Forgetting heapq is a MIN-heap. For the biggest first, push -x and negate when you pop.',
+    'Pushing tuples whose second item cannot be compared (like two dicts with the same priority). Add a counter: (priority, count, item).']
+});
+
+/* ---------- lessons part 3 ---------- */
+lesson({
+  id: 'graphs-bfs', title: 'Graphs: breadth-first search', short: 'Graph BFS',
+  what: 'BFS explores in rings: first everything 1 step away, then 2 steps, and so on. The first time it reaches a place is the shortest way there.',
+  life: 'A drop of ink on paper spreading out evenly in every direction.',
+  demos: [{
+    name: 'Shortest path in a grid',
+    inputs: [{ id: 'grid', label: 'Grid (S start, E end, # wall, . open)', type: 'area', def: 'S..#.\n.#...\n.#.#.\n...#.\n##..E' }],
+    parse(v) {
+      const g = parseGrid(v.grid, { chars: 'SE#.', max: 8 });
+      let s = null, e = null;
+      g.forEach((row, r) => row.split('').forEach((ch, c) => { if (ch === 'S') { if (s) throw new UserError('Use only one S.'); s = [r, c]; } if (ch === 'E') { if (e) throw new UserError('Use only one E.'); e = [r, c]; } }));
+      if (!s || !e) throw new UserError('The grid needs one S (start) and one E (end).');
+      return { g, s, e };
+    },
+    code: a => [
+      'from collections import deque',
+      '',
+      'def shortest_path(grid, start, end):',
+      '    rows, cols = len(grid), len(grid[0])',
+      '    q = deque([(start, 0)])          # (cell, distance)',
+      '    seen = {start}',
+      '    while q:',
+      '        (r, c), dist = q.popleft()',
+      '        if (r, c) == end:',
+      '            return dist              # first arrival = shortest',
+      '        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):',
+      '            nr, nc = r + dr, c + dc',
+      '            if (0 <= nr < rows and 0 <= nc < cols',
+      '                    and grid[nr][nc] != "#" and (nr, nc) not in seen):',
+      '                seen.add((nr, nc))',
+      '                q.append(((nr, nc), dist + 1))',
+      '    return -1                        # end cannot be reached',
+      '',
+      'grid = ['
+    ].concat(a.g.map(r => '    "' + r + '",')).concat([
+      ']',
+      'print(shortest_path(grid, (' + a.s.join(', ') + '), (' + a.e.join(', ') + ')))'
+    ]).join('\n'),
+    trace(a, R) {
+      const g = a.g, rows = g.length, cols = g[0].length;
+      const K = (r, c) => r + ',' + c;
+      const dist = {}, parent = {}, seen = new Set(), done = new Set();
+      const q = [[a.s[0], a.s[1], 0]];
+      seen.add(K(a.s[0], a.s[1])); dist[K(a.s[0], a.s[1])] = 0;
+      const P = (cur, extra) => {
+        const cls = {};
+        seen.forEach(k => { cls[k] = 'q'; });
+        done.forEach(k => { cls[k] = 'seen'; });
+        if (cur) cls[cur] = 'on';
+        Object.assign(cls, extra || {});
+        const text = {};
+        Object.keys(dist).forEach(k => { text[k] = String(dist[k]); });
+        return [{ t: 'grid', name: 'grid (number = steps from S)', g: g.map(r => r.split('')), cls, text }, A('q (front on the left)', q.map(([r, c, d]) => '(' + r + ',' + c + ')'), { noidx: true, cls: allCls(q.length, 'q') })];
+      };
+      R.add('q = deque([(start', 'Start at S (' + a.s.join(',') + '), distance 0. The queue holds cells to visit, nearest first.', P(null));
+      while (q.length) {
+        const [r, c, d] = q.shift();
+        const k = K(r, c);
+        done.add(k);
+        R.add('(r, c), dist = q.popleft()', 'Take (' + r + ',' + c + ') from the front. It is ' + d + ' step' + (d === 1 ? '' : 's') + ' from S.', P(k));
+        if (r === a.e[0] && c === a.e[1]) {
+          const path = {};
+          for (let x = k; x; x = parent[x]) path[x] = 'ok';
+          R.add('# first arrival', 'This is E. BFS reaches cells in order of distance, so ' + d + ' is the shortest. Green: one shortest path.', P(null, path).concat([OUT('returns', d)]));
+          return d;
+        }
+        for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nr = r + dr, nc = c + dc, nk = K(nr, nc);
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && g[nr][nc] !== '#' && !seen.has(nk)) {
+            seen.add(nk); dist[nk] = d + 1; parent[nk] = k; q.push([nr, nc, d + 1]);
+            R.add('q.append(((nr', '(' + nr + ',' + nc + ') is open and new. Mark it seen, distance ' + (d + 1) + ', add to the back of the queue.', P(k, { [nk]: 'ok' }));
+          }
+        }
+      }
+      R.add('# end cannot', 'The queue is empty and E was never reached: walls block the way. Return -1.', P(null).concat([OUT('returns', -1)]));
+      return -1;
+    }
+  }],
+  cost: [['Time', 'O(V + E): each place and each connection once. A grid: O(rows × cols).'], ['Space', 'O(V) for seen and the queue.']],
+  use: '"Shortest path" or "fewest steps" when every step costs the same. Also "spread level by level" (rotting oranges, word ladder).',
+  problems: ['Shortest Path in Binary Matrix (LeetCode 1091)', 'Rotting Oranges (LeetCode 994)', 'Word Ladder (LeetCode 127)'],
+  mistakes: ['Marking a cell seen when you pop it instead of when you push it: the same cell enters the queue many times.',
+    'Using DFS for shortest path. DFS finds a path, not the shortest one.',
+    'Mixing up rows and columns in the bounds check.']
+});
+
+lesson({
+  id: 'graphs-dfs', title: 'Graphs: depth-first search', short: 'Graph DFS',
+  what: 'DFS goes as deep as it can along one path, then backs up and tries the next way.',
+  life: 'Exploring a cave with a rope: follow one tunnel to its end, walk back to the last fork, try the next tunnel.',
+  demos: [{
+    name: 'Number of islands',
+    inputs: [{ id: 'grid', label: 'Grid (1 land, 0 water)', type: 'area', def: '11000\n11010\n00100\n00011' }],
+    parse: v => ({ g: parseGrid(v.grid, { chars: '01', max: 8 }) }),
+    code: a => [
+      'def num_islands(grid):',
+      '    rows, cols = len(grid), len(grid[0])',
+      '',
+      '    def sink(r, c):',
+      '        if not (0 <= r < rows and 0 <= c < cols) or grid[r][c] != "1":',
+      '            return                   # water or outside: stop',
+      '        grid[r][c] = "0"             # mark as visited',
+      '        sink(r + 1, c)               # down',
+      '        sink(r - 1, c)               # up',
+      '        sink(r, c + 1)               # right',
+      '        sink(r, c - 1)               # left',
+      '',
+      '    count = 0',
+      '    for r in range(rows):',
+      '        for c in range(cols):',
+      '            if grid[r][c] == "1":',
+      '                count += 1           # a new island',
+      '                sink(r, c)           # sink all of it',
+      '    return count',
+      '',
+      'grid = [list(row) for row in ' + pyc(a.g) + ']',
+      'print(num_islands(grid))'
+    ].join('\n'),
+    trace(a, R) {
+      const g = a.g.map(r => r.split(''));
+      const rows = g.length, cols = g[0].length;
+      const K = (r, c) => r + ',' + c;
+      const sunk = {}, frames = [];
+      let count = 0;
+      const P = (cur, extra) => {
+        const cls = {};
+        g.forEach((row, r) => row.forEach((ch, c) => { if (ch === '1') cls[K(r, c)] = 'land'; }));
+        Object.assign(cls, sunk);
+        if (cur) cls[cur] = 'on';
+        return [{ t: 'grid', name: 'grid', g: g.map(r => r.slice()), cls }, ST('call stack (top = running now)', frames.slice().reverse(), frames.length ? { 0: 'on' } : {}), V({ count })].concat(extra || []);
+      };
+      R.add('count = 0', 'Brown cells are land. Scan every cell. Each new piece of land starts a new island.', P(null));
+      const dirs = [[1, 0, 'sink(r + 1, c)', 'down'], [-1, 0, 'sink(r - 1, c)', 'up'], [0, 1, 'sink(r, c + 1)', 'right'], [0, -1, 'sink(r, c - 1)', 'left']];
+      function sink(r, c) {
+        frames.push('sink(' + r + ',' + c + ')');
+        g[r][c] = '0'; sunk[K(r, c)] = 'ok';
+        R.add('# mark as visited', '(' + r + ',' + c + ') is land. Mark it "0" so it is never counted again.', P(K(r, c)));
+        for (const [dr, dc, anchor, word] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && g[nr][nc] === '1') {
+            R.add(anchor, 'Look ' + word + ': (' + nr + ',' + nc + ') is land too. Go there; the stack grows.', P(K(r, c)));
+            sink(nr, nc);
+            R.add(anchor, 'Back at (' + r + ',' + c + '). Keep looking in the other directions.', P(K(r, c)));
+          }
+        }
+        frames.pop();
+      }
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (g[r][c] === '1') {
+            count++;
+            R.add('# a new island', '(' + r + ',' + c + ') is land we have not seen. Island ' + count + '.', P(K(r, c)));
+            R.add('# sink all of it', 'DFS from here marks the whole island.', P(K(r, c)));
+            sink(r, c);
+            R.add('# sink all of it', 'Island ' + count + ' is fully marked. Continue the scan.', P(null));
+          }
+        }
+      }
+      R.add('return count', 'Every cell scanned: ' + count + ' island' + (count === 1 ? '' : 's') + '. Each cell is visited a few times at most: O(rows × cols).', P(null, [OUT('returns', count)]));
+      return count;
+    }
+  }],
+  cost: [['Time', 'O(V + E). A grid: O(rows × cols).'], ['Space', 'O(V) for the stack in the worst case (one long snake of land).']],
+  use: '"Count groups", "is there a path", "connected parts", cycles, topological order (course schedule). Recursion is shortest to write; use your own stack if the input can be huge.',
+  problems: ['Number of Islands (LeetCode 200)', 'Max Area of Island (LeetCode 695)', 'Course Schedule (LeetCode 207)', 'Clone Graph (LeetCode 133)'],
+  mistakes: ['Forgetting to mark a cell before going deeper: you loop forever between two cells.',
+    'Grid of strings: grid[r][c] = "0" fails on a str row. Make rows into lists first.',
+    'Python recursion limit (about 1000) on a big grid. Use an explicit stack list.']
+});
+
+const DEF_EDGES = 'A B 4, A C 2, B C 1, B D 5, C D 8, C E 10, D E 2, D F 6, E F 3';
+const DEF_POS = { A: [0.07, 0.5], B: [0.34, 0.14], C: [0.34, 0.86], D: [0.66, 0.14], E: [0.66, 0.86], F: [0.93, 0.5] };
+lesson({
+  id: 'dijkstra', title: 'Dijkstra: cheapest path', short: 'Dijkstra',
+  what: 'Like BFS, but roads have different lengths. Always finish the closest unfinished place next, using a heap.',
+  life: 'A sat-nav: it grows the area it knows from home outward, always by the nearest next junction.',
+  demos: [{
+    name: 'Distances from A',
+    inputs: [
+      { id: 'edges', label: 'Roads: "from to length"', type: 'area', def: DEF_EDGES.split(', ').join('\n') },
+      { id: 'start', label: 'Start', def: 'A' }
+    ],
+    parse(v) {
+      const parts = String(v.edges || '').split(/[,\n;]+/).map(x => x.trim()).filter(Boolean);
+      if (!parts.length) throw new UserError('Type at least one road, like: A B 4');
+      if (parts.length > 14) throw new UserError('Use at most 14 roads so the drawing stays readable.');
+      const edges = parts.map(p => {
+        const m = /^([A-Ha-h])[\s-]+([A-Ha-h])\s+(\d+)$/.exec(p);
+        if (!m) throw new UserError('"' + p + '" should look like: A B 4 (places A to H, whole-number length).');
+        const x = m[1].toUpperCase(), y = m[2].toUpperCase(), w = Number(m[3]);
+        if (x === y) throw new UserError('"' + p + '": a road must join two different places.');
+        if (w > 99) throw new UserError('Keep lengths between 0 and 99.');
+        return [x, y, w];
+      });
+      const nodes = Array.from(new Set(edges.flatMap(e => [e[0], e[1]]))).sort();
+      const start = String(v.start || '').trim().toUpperCase();
+      if (!nodes.includes(start)) throw new UserError('Start must be one of: ' + nodes.join(', ') + '.');
+      return { edges, nodes, start };
+    },
+    code: a => {
+      const ed = a.edges.map(([x, y, w]) => '("' + x + '", "' + y + '", ' + w + ')');
+      const rows = [];
+      for (let i = 0; i < ed.length; i += 3) rows.push(ed.slice(i, i + 3).join(', '));
+      return [
+        'import heapq',
+        '',
+        'def dijkstra(graph, start):',
+        '    dist = {start: 0}',
+        '    pq = [(0, start)]                        # (distance, place)',
+        '    while pq:',
+        '        d, node = heapq.heappop(pq)          # closest place first',
+        '        if d > dist[node]:',
+        '            continue                         # old entry: skip',
+        '        for nxt, w in graph[node]:',
+        '            nd = d + w',
+        '            if nd < dist.get(nxt, float("inf")):',
+        '                dist[nxt] = nd               # shorter way found',
+        '                heapq.heappush(pq, (nd, nxt))',
+        '    return dist',
+        ''
+      ].concat(rows.map((r, i) => (i === 0 ? 'edges = [' : '         ') + r + (i === rows.length - 1 ? ']' : ','))).concat([
+        'graph = {}',
+        'for a, b, w in edges:                        # roads go both ways',
+        '    graph.setdefault(a, []).append((b, w))',
+        '    graph.setdefault(b, []).append((a, w))',
+        'print(dijkstra(graph, "' + a.start + '"))'
+      ]).join('\n');
+    },
+    trace(a, R) {
+      const adj = {};
+      a.nodes.forEach(n => { adj[n] = []; });
+      a.edges.forEach(([x, y, w]) => { adj[x].push([y, w]); adj[y].push([x, w]); });
+      const useDef = a.nodes.join('') === 'ABCDEF';
+      const N = a.nodes.length;
+      const posOf = {};
+      a.nodes.forEach((n, i) => {
+        if (useDef) posOf[n] = DEF_POS[n];
+        else { const ang = Math.PI + (2 * Math.PI * i) / N; posOf[n] = [0.5 + 0.42 * Math.cos(ang), 0.5 + 0.38 * Math.sin(ang)]; }
+      });
+      const dist = { [a.start]: 0 };
+      let pq = [[0, a.start]];
+      const done = new Set();
+      const sortPq = () => pq.sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0));
+      const P = (cur, ek, nb, nbCls, extra) => {
+        const cls = {};
+        done.forEach(n => { cls[n] = 'ok'; });
+        if (nb) cls[nb] = nbCls || 'q';
+        if (cur) cls[cur] = 'on';
+        const tag = {};
+        a.nodes.forEach(n => { tag[n] = n in dist ? String(dist[n]) : INFS; });
+        sortPq();
+        return [
+          { t: 'graph', name: 'map (number under a place = best distance so far)', nodes: a.nodes.map(n => ({ id: n, x: posOf[n][0], y: posOf[n][1] })), edges: a.edges.map(([x, y, w]) => ({ a: x, b: y, w })), cls, ecls: ek ? { [ek]: 'on' } : {}, tag },
+          { t: 'table', name: 'dist', head: ['place'].concat(a.nodes), rows: [['dist'].concat(a.nodes.map(n => (n in dist ? dist[n] : INFS))), ['done'].concat(a.nodes.map(n => (done.has(n) ? 'yes' : '')))], cls: Object.assign({}, ...a.nodes.map((n, i) => ({ ['0,' + (i + 1)]: n === cur ? 'on' : n === nb ? (nbCls || 'q') : done.has(n) ? 'ok' : '' }))) },
+          A('pq (shown smallest first)', pq.map(([d, n]) => '(' + d + ', ' + n + ')'), { noidx: true })
+        ].concat(extra || []);
+      };
+      R.add('dist = {start', 'Start at ' + a.start + ': distance 0. Every other place is unknown (∞).', P(a.start));
+      while (pq.length) {
+        sortPq();
+        const [d, node] = pq.shift();
+        R.add('# closest place', 'Pop (' + d + ', ' + node + '): ' + node + ' is the closest place in the queue.', P(node));
+        if (d > dist[node]) {
+          R.add('# old entry', 'Old entry: we already reached ' + node + ' with ' + dist[node] + '. Skip it.', P(node));
+          continue;
+        }
+        done.add(node);
+        for (const [nx, w] of adj[node]) {
+          const nd = d + w;
+          const ek = node + '-' + nx;
+          if (nx in dist ? nd < dist[nx] : true) {
+            const old = nx in dist ? String(dist[nx]) : INFS;
+            dist[nx] = nd; pq.push([nd, nx]);
+            R.add('# shorter way', node + ' → ' + nx + ': ' + d + ' + ' + w + ' = ' + nd + ', better than ' + old + '. Update ' + nx + ' and push (' + nd + ', ' + nx + ').', P(node, ek, nx, 'q'));
+          } else {
+            R.add('if nd < dist.get', node + ' → ' + nx + ': ' + d + ' + ' + w + ' = ' + nd + '. Not better than ' + dist[nx] + '. Skip.', P(node, ek, nx, 'bad'));
+          }
+        }
+      }
+      const res = a.nodes.filter(n => n in dist).map(n => n + ': ' + dist[n]).join(', ');
+      R.add('return dist', 'The queue is empty. Final distances: ' + res + '.' + (a.nodes.some(n => !(n in dist)) ? ' Places never reached are missing from dist.' : ''), P(null));
+      return dist;
+    }
+  }],
+  cost: [['Time', 'O((V + E) log V) with a heap.'], ['Space', 'O(V + E).'], ['Rule', 'lengths must not be negative.']],
+  use: '"Cheapest", "fastest", "minimum cost" path when steps have different costs. If every step costs 1, plain BFS is enough.',
+  problems: ['Network Delay Time (LeetCode 743)', 'Path With Minimum Effort (LeetCode 1631)', 'Cheapest Flights Within K Stops (LeetCode 787)'],
+  mistakes: ['Forgetting the "old entry: skip" check. Still correct, but slower.',
+    'Marking a place done when you push it. It is final only when you pop it.',
+    'Using it with negative lengths: the answer can be wrong.']
+});
+
+lesson({
+  id: 'intervals', title: 'Intervals', short: 'Intervals',
+  what: 'Intervals are [start, end] pairs. Sort by start, then walk once and join the ones that overlap.',
+  life: 'Meeting times in a calendar: overlapping meetings melt into one busy block.',
+  demos: [{
+    name: 'Merge intervals',
+    inputs: [{ id: 'iv', label: 'Intervals as start-end', def: '8-10, 1-3, 2-6, 15-18, 17-20' }],
+    parse(v) {
+      const t = tokens(v.iv);
+      if (!t.length) throw new UserError('Type intervals like 1-3, 2-6.');
+      if (t.length > 8) throw new UserError('Use at most 8 intervals.');
+      return { list: t.map(x => {
+        const m = /^(\d+)-(\d+)$/.exec(x);
+        if (!m) throw new UserError('"' + x + '" should look like 2-6.');
+        const s = Number(m[1]), e = Number(m[2]);
+        if (s > e) throw new UserError('"' + x + '": the start must not be after the end.');
+        if (e > 40) throw new UserError('Keep numbers from 0 to 40.');
+        return [s, e];
+      }) };
+    },
+    code: a => [
+      'def merge(intervals):',
+      '    intervals.sort(key=lambda iv: iv[0])     # sort by start',
+      '    merged = []',
+      '    for start, end in intervals:',
+      '        if merged and start <= merged[-1][1]:',
+      '            merged[-1][1] = max(merged[-1][1], end)   # overlap: stretch',
+      '        else:',
+      '            merged.append([start, end])               # gap: new block',
+      '    return merged',
+      '',
+      'print(merge(' + pyr(a.list) + '))'
+    ].join('\n'),
+    trace(a, R) {
+      let list = a.list.map(x => x.slice());
+      const merged = [];
+      const max = Math.max(10, Math.max.apply(null, list.map(x => x[1])));
+      const P = (cur, mc, extra) => [{ t: 'ivals', name: 'number line', min: 0, max, rows: list.map((x, i) => ({ label: '[' + x[0] + ', ' + x[1] + ']', bars: [{ s: x[0], e: x[1], cls: i === cur ? 'on' : cur != null && i < cur ? 'dim' : '' }] })).concat([{ label: 'merged', bars: merged.map((m, j) => ({ s: m[0], e: m[1], cls: j === merged.length - 1 && mc ? mc : 'ok' })) }]) }, OUT('merged', pyr(merged))].concat(extra || []);
+      R.add('print(merge', 'Each bar is one interval on the number line.', P(null));
+      list = list.slice().sort((x, y) => x[0] - y[0]);
+      R.add('# sort by start', 'Sort by start. Now intervals that can overlap sit next to each other.', P(null));
+      R.add('merged = []', 'merged will hold the joined blocks.', P(null));
+      list.forEach(([s, e], i) => {
+        R.add('for start, end', 'Next: [' + s + ', ' + e + '].', P(i));
+        const lastB = merged[merged.length - 1];
+        if (lastB && s <= lastB[1]) {
+          const oldEnd = lastB[1];
+          lastB[1] = Math.max(lastB[1], e);
+          R.add('# overlap', s + ' <= ' + oldEnd + ' (end of the last block): they overlap. ' + (lastB[1] > oldEnd ? 'Stretch the block to ' + lastB[1] + '.' : 'It fits inside; the block stays.'), P(i, 'on'));
+        } else {
+          merged.push([s, e]);
+          R.add('# gap', lastB ? s + ' > ' + lastB[1] + ': a gap. Start a new block [' + s + ', ' + e + '].' : 'Nothing merged yet. Start the first block [' + s + ', ' + e + '].', P(i, 'on'));
+        }
+      });
+      R.add('return merged', 'Result: ' + pyr(merged) + '. Sorting is O(n log n); the walk is O(n).', P(list.length));
+      return merged;
+    }
+  }],
+  cost: [['Time', 'O(n log n) for the sort, then O(n).'], ['Space', 'O(n) for the result.']],
+  use: 'Meetings, bookings, ranges, "minimum rooms", "remove the fewest to stop overlaps". First question to ask: do touching ends ([1,2] and [2,3]) count as overlap?',
+  problems: ['Merge Intervals (LeetCode 56)', 'Insert Interval (LeetCode 57)', 'Non-overlapping Intervals (LeetCode 435)', 'Meeting Rooms II (LeetCode 253)'],
+  mistakes: ['Forgetting to sort first.',
+    'Setting the end to the new end instead of max(old end, new end): [1,10] and [2,3] must stay [1,10].',
+    'Not asking whether touching ends overlap (< or <=).']
+});
+
+lesson({
+  id: 'backtracking', title: 'Backtracking', short: 'Backtracking',
+  what: 'Build an answer one choice at a time. Go deeper, and when you come back, undo the choice and try the next one.',
+  life: 'Trying outfits: pick a shirt, try trousers with it, take them off, try the next trousers.',
+  demos: [{
+    name: 'All subsets: choose, go deeper, undo',
+    inputs: [{ id: 'nums', label: 'nums (up to 4)', def: '1, 2, 3' }],
+    parse: v => ({ nums: parseNums(v.nums, { max: 4, lo: 0, hi: 9 }) }),
+    code: a => [
+      'def subsets(nums):',
+      '    result = []',
+      '    path = []',
+      '',
+      '    def go(i):',
+      '        if i == len(nums):',
+      '            result.append(path[:])   # a full set of choices: save a copy',
+      '            return',
+      '        path.append(nums[i])         # choose: take nums[i]',
+      '        go(i + 1)                    # go deeper',
+      '        path.pop()                   # undo the choice',
+      '        go(i + 1)                    # skip nums[i], go deeper',
+      '',
+      '    go(0)',
+      '    return result',
+      '',
+      'print(subsets(' + pyc(a.nums) + '))'
+    ].join('\n'),
+    trace(a, R) {
+      const nums = a.nums, n = nums.length;
+      const result = [], path = [];
+      const nodes = {}, status = {}, elab = {}, pos = {};
+      const lab = p => '[' + p.join(',') + ']';
+      const addNode = (id, label) => { nodes[id] = { v: label, l: null, r: null }; const d = Math.floor(Math.log2(id)); pos[id] = [(id - Math.pow(2, d) + 0.5) / Math.pow(2, d), d]; };
+      const P = cur => [{ t: 'tree', name: 'decision tree (left = take, right = skip)', nodes: clone(nodes), root: 1, pos, w: Math.max(320, Math.pow(2, n) * 96), cls: Object.assign({}, status, cur != null ? { [cur]: 'on' } : {}), elab }, A('path', path), M('result', result.map(r => [pyr(r)]))];
+      addNode(1, '[]');
+      R.add('go(0)', 'Start with an empty path. For each number we ask one question: take it or skip it?', P(1));
+      function go(i, id) {
+        R.add('if i == len(nums)', i < n ? 'go(' + i + '): path is ' + pyr(path) + '. Decide about ' + nums[i] + '.' : 'go(' + i + '): every number is decided.', P(id));
+        if (i === n) {
+          result.push(path.slice()); status[id] = 'ok';
+          R.add('# a full set', 'Save a copy of the path: ' + pyr(path) + '. Then go back up.', P(id));
+          return;
+        }
+        path.push(nums[i]);
+        const L = 2 * id; addNode(L, lab(path)); nodes[id].l = L; elab[L] = 'take ' + nums[i];
+        R.add('# choose', 'Choose: take ' + nums[i] + '. path = ' + pyr(path) + '. Go deeper.', P(L));
+        go(i + 1, L);
+        path.pop();
+        R.add('# undo', 'Back in go(' + i + '). Undo: remove ' + nums[i] + '. path = ' + pyr(path) + '.', P(id));
+        const Rr = 2 * id + 1; addNode(Rr, lab(path)); nodes[id].r = Rr; elab[Rr] = 'skip ' + nums[i];
+        R.add('# skip nums', 'Now the other choice: skip ' + nums[i] + '. Go deeper.', P(Rr));
+        go(i + 1, Rr);
+        status[id] = 'seen';
+      }
+      go(0, 1);
+      R.add('return result', 'Done: ' + result.length + ' subsets (2^' + n + '). Every leaf of the tree is one answer.', P(null));
+      return result;
+    }
+  }],
+  cost: [['Subsets', 'O(2^n × n): 2^n answers, each copied.'], ['Permutations', 'O(n! × n).'], ['Space', 'O(n) for the path, plus the output.']],
+  use: '"All combinations / permutations / subsets", "all ways to", puzzles (N-Queens, Sudoku, word search). Small n (up to about 15 to 20) is the hint.',
+  problems: ['Subsets (LeetCode 78)', 'Permutations (LeetCode 46)', 'Combination Sum (LeetCode 39)', 'Word Search (LeetCode 79)'],
+  mistakes: ['result.append(path) instead of path[:]: every saved answer is the same list, and it ends empty.',
+    'Forgetting to undo (path.pop()) after the deeper call.',
+    'Not cutting dead branches early (for example, when a sum already passed the target).']
+});
+
+lesson({
+  id: 'dp', title: 'Dynamic programming', short: 'DP',
+  what: 'Solve small versions first, write each answer in a table, and build bigger answers from smaller ones.',
+  life: 'Climbing stairs and writing on each step how many ways lead there, so you never count again.',
+  demos: [{
+    name: 'Coin change table',
+    inputs: [
+      { id: 'coins', label: 'coins', def: '1, 2, 5' },
+      { id: 'amount', label: 'amount', def: '11' }
+    ],
+    parse: v => ({ coins: parseNums(v.coins, { max: 4, lo: 1, hi: 20 }), amount: parseNum(v.amount, 0, 20, 'amount') }),
+    code: a => [
+      'def coin_change(coins, amount):',
+      '    INF = float("inf")',
+      '    dp = [0] + [INF] * amount        # dp[a] = fewest coins to make a',
+      '    for a in range(1, amount + 1):',
+      '        for c in coins:',
+      '            if c <= a and dp[a - c] + 1 < dp[a]:',
+      '                dp[a] = dp[a - c] + 1        # use coin c last',
+      '    return dp[amount] if dp[amount] != INF else -1',
+      '',
+      'print(coin_change(' + pyc(a.coins) + ', ' + a.amount + '))'
+    ].join('\n'),
+    trace(a, R) {
+      const A_ = a.amount, coins = a.coins;
+      const dp = [0].concat(new Array(A_).fill(Infinity));
+      const P = (cur, src, cc, curCls, extra) => {
+        const cls = {};
+        if (src != null) cls['0,' + (src + 1)] = 'q';
+        if (cur != null) cls['0,' + (cur + 1)] = curCls || 'on';
+        return [{ t: 'table', name: 'dp table', head: ['a'].concat(dp.map((_, i) => i)), rows: [['dp[a]'].concat(dp.map(showInf))], cls }, A('coins', coins, { ptr: cc != null ? { c: cc } : {}, cls: cc != null ? { [cc]: 'on' } : {} })].concat(extra || []);
+      };
+      R.add('dp = [0]', 'dp[a] = fewest coins that make amount a. dp[0] = 0. Others start at ∞ (not possible yet).', P(0, null, null, 'ok'));
+      for (let am = 1; am <= A_; am++) {
+        coins.forEach((c, ci) => {
+          if (c > am) { R.add('if c <= a', 'a = ' + am + ', coin ' + c + ': too big for ' + am + '. Skip.', P(am, null, ci)); return; }
+          const cand = dp[am - c] + 1;
+          if (cand < dp[am]) {
+            R.add('if c <= a', 'a = ' + am + ', coin ' + c + ': dp[' + (am - c) + '] + 1 = ' + showInf(cand) + ', better than ' + showInf(dp[am]) + '.', P(am, am - c, ci));
+            dp[am] = cand;
+            R.add('# use coin c last', 'dp[' + am + '] = ' + cand + ': make ' + (am - c) + ' the best way, then add one ' + c + '.', P(am, am - c, ci, 'ok'));
+          } else {
+            R.add('if c <= a', 'a = ' + am + ', coin ' + c + ': dp[' + (am - c) + '] + 1 = ' + showInf(cand) + ', not better than ' + showInf(dp[am]) + '. Keep it.', P(am, am - c, ci));
+          }
+        });
+      }
+      const res = dp[A_] === Infinity ? -1 : dp[A_];
+      R.add('return dp[amount]', res === -1 ? 'dp[' + A_ + '] is still ∞: the amount cannot be made. Return -1.' : 'dp[' + A_ + '] = ' + res + ' coins. Table size × coins: O(amount × coins).', P(A_, null, null, res === -1 ? 'bad' : 'ok', [OUT('returns', res)]));
+      return res;
+    }
+  }, {
+    name: 'Climbing stairs',
+    inputs: [{ id: 'n', label: 'stairs n', def: '6' }],
+    parse: v => ({ n: parseNum(v.n, 1, 15, 'n') }),
+    code: a => [
+      'def climb(n):                        # 1 or 2 stairs per step',
+      '    ways = [0] * (n + 1)',
+      '    ways[0] = 1                      # one way to stand still',
+      '    for i in range(1, n + 1):',
+      '        ways[i] = ways[i - 1]        # last step was 1 stair',
+      '        if i >= 2:',
+      '            ways[i] += ways[i - 2]   # or last step was 2 stairs',
+      '    return ways[n]',
+      '',
+      'print(climb(' + a.n + '))'
+    ].join('\n'),
+    trace(a, R) {
+      const n = a.n, ways = new Array(n + 1).fill(0);
+      const P = (c, extra) => [A('ways', ways, { cls: c || {} })].concat(extra || []);
+      ways[0] = 1;
+      R.add('# one way', 'ways[i] = number of ways to reach stair i. ways[0] = 1: just stand there.', P({ 0: 'ok' }));
+      for (let i = 1; i <= n; i++) {
+        ways[i] = ways[i - 1];
+        R.add('# last step was 1', 'Stair ' + i + ': arrive from stair ' + (i - 1) + ' with a 1-step: ' + ways[i - 1] + ' way' + (ways[i - 1] > 1 ? 's' : '') + '.', P({ [i]: 'on', [i - 1]: 'q' }));
+        if (i >= 2) {
+          ways[i] += ways[i - 2];
+          R.add('# or last step', 'Or from stair ' + (i - 2) + ' with a 2-step: + ' + ways[i - 2] + '. ways[' + i + '] = ' + ways[i] + '.', P({ [i]: 'ok', [i - 2]: 'q' }));
+        }
+      }
+      R.add('return ways[n]', ways[n] + ' ways to climb ' + n + ' stairs. Each stair is solved once from two smaller ones: O(n).', P({ [n]: 'ok' }, [OUT('returns', ways[n])]));
+      return ways[n];
+    }
+  }],
+  cost: [['Time', '(number of table cells) × (work per cell).'], ['Coin change', 'O(amount × coins) time, O(amount) space.'], ['Climbing stairs', 'O(n) time; O(1) space if you keep only the last two values.']],
+  use: '"How many ways", "minimum / maximum cost", "can you reach", when a choice now changes what is possible later. Say the state ("dp[a] means..."), the start values, and the rule.',
+  problems: ['Climbing Stairs (LeetCode 70)', 'Coin Change (LeetCode 322)', 'House Robber (LeetCode 198)', 'Longest Increasing Subsequence (LeetCode 300)'],
+  mistakes: ['Not saying what dp[i] means before coding. Write it as a comment first.',
+    'Wrong start values (dp[0]) or the wrong table size (amount + 1).',
+    'Greedy instead of DP: for coins [1, 3, 4] and amount 6, "biggest first" gives 3 coins, DP gives 2 (3 + 3).']
+});
+
+lesson({
+  id: 'interview-method', title: 'The interview method', short: 'Interview method',
+  what: 'Six steps to run a 45-minute coding interview calmly, every time.',
+  life: 'A pilot’s checklist: the same steps every flight, so nothing is forgotten under stress.',
+  method: true,
+  demos: [],
+  cost: [],
+  use: 'Every coding round. Practise the steps out loud with a timer, on a plain editor with no autocomplete.',
+  problems: ['Two Sum (LeetCode 1): practise all six steps on an easy one', 'Merge Intervals (LeetCode 56)', 'Number of Islands (LeetCode 200)'],
+  mistakes: ['Coding in silence. The interviewer grades how you think, so say it.',
+    'Skipping the example and the edge cases, then finding the bug at minute 40.',
+    'Polishing the brute force for 20 minutes. Say its cost, then move to the better idea.']
+});
+
+/* ---------- UI: renderers, step player, pages ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = v => (v === null || v === undefined ? 'None' : v === true ? 'True' : v === false ? 'False' : String(v));
+const $ = (s, el) => (el || document).querySelector(s);
+const reduceMotion = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+
+/* Python syntax colouring for the code panel */
+const KW = new Set('def return if elif else for while in not and or is None True False class import from as try except break continue lambda pass with yield raise del global nonlocal'.split(' '));
+const BI = new Set('len range print enumerate zip sorted reversed sum max min list dict set tuple str int float ord chr abs any all map filter deque Counter defaultdict heapq self'.split(' '));
+function hiPy(line) {
+  let out = '', i = 0;
+  while (i < line.length) {
+    const ch = line[i];
+    if (ch === '#') { out += '<span class="c">' + esc(line.slice(i)) + '</span>'; break; }
+    if (ch === '"' || ch === "'") {
+      let j = i + 1;
+      while (j < line.length && line[j] !== ch) { if (line[j] === '\\') j++; j++; }
+      j = Math.min(j + 1, line.length);
+      out += '<span class="s">' + esc(line.slice(i, j)) + '</span>'; i = j; continue;
+    }
+    if (/[A-Za-z_]/.test(ch)) {
+      let j = i; while (j < line.length && /\w/.test(line[j])) j++;
+      const w = line.slice(i, j);
+      out += KW.has(w) ? '<span class="k">' + w + '</span>' : BI.has(w) ? '<span class="b">' + w + '</span>' : esc(w);
+      i = j; continue;
+    }
+    if (/\d/.test(ch)) { let j = i; while (j < line.length && /[\d.]/.test(line[j])) j++; out += '<span class="n">' + line.slice(i, j) + '</span>'; i = j; continue; }
+    out += esc(ch); i++;
+  }
+  return out;
+}
+const codeHtml = code => code.split('\n').map((l, i) => '<span class="ln" data-i="' + i + '"><span class="no">' + (i + 1) + '</span>' + (hiPy(l) || ' ') + '</span>').join('');
+
+/* ---------- renderers: one per part type ---------- */
+const head = n => (n ? '<div class="pn">' + esc(n) + '</div>' : '');
+function rArr(p) {
+  if (!p.a.length) return '<div class="part">' + head(p.name) + '<div class="emp">[ ] empty</div></div>';
+  const at = {};
+  Object.keys(p.ptr || {}).forEach(k => { const i = p.ptr[k]; if (i != null && i >= 0 && i < p.a.length) (at[i] = at[i] || []).push(k); });
+  const hasPtr = Object.keys(at).length > 0;
+  const cells = p.a.map((v, i) => '<div class="cw">' + (p.noidx ? '' : '<div class="ix">' + i + '</div>') +
+    '<div class="cell ' + (p.cls[i] || '') + '">' + esc(v === '' ? '' : fmt(v)) + '</div>' +
+    (hasPtr ? '<div class="pt">' + (at[i] || []).map(l => '<span>' + esc(l) + '</span>').join('') + '</div>' : '') + '</div>').join('');
+  return '<div class="part">' + head(p.name) + '<div class="hs"><div class="row">' + cells + '</div></div></div>';
+}
+function rVars(p) {
+  const ks = Object.keys(p.v || {});
+  if (!ks.length) return '';
+  return '<div class="part"><div class="vars">' + ks.map(k => '<span class="var ' + (p.cls[k] || '') + '"><b>' + esc(k) + '</b> = ' + esc(fmt(p.v[k])) + '</span>').join('') + '</div></div>';
+}
+function rMap(p) {
+  const body = p.e.length ? p.e.map(e => '<span class="kv ' + (p.cls[e[0]] || '') + '"><span class="k">' + esc(e[0]) + '</span>' + (e.length > 1 ? '<span class="arrow">:</span>' + esc(fmt(e[1])) : '') + '</span>').join('') : '<span class="emp">empty</span>';
+  return '<div class="part">' + head(p.name) + '<div class="mp">' + body + '</div></div>';
+}
+function rBuckets(p) {
+  return '<div class="part wide">' + head(p.name) + '<div class="bks">' + p.b.map((items, i) => '<div class="bk ' + (p.hl[i] || '') + '"><span class="bi">' + i + '</span><span class="chain">' +
+    (items.length ? items.map((k, j) => '<span class="cell sm ' + (p.icls[i + ',' + j] || '') + '">' + esc(k) + '</span>').join('<span class="lnk"></span>') : '<span class="none">empty</span>') + '</span></div>').join('') + '</div></div>';
+}
+function rStack(p) {
+  const body = p.a.length ? p.a.map((v, i) => '<div class="frame ' + (p.cls[i] || '') + '">' + esc(fmt(v)) + (i === 0 ? '<span class="top">top</span>' : '') + '</div>').join('') : '<div class="emp">empty</div>';
+  return '<div class="part">' + head(p.name) + '<div class="stk">' + body + '</div></div>';
+}
+function rOut(p) { return '<div class="part"><div class="out"><span>' + esc(p.name) + '</span><code>' + esc(fmt(p.v)) + '</code></div></div>'; }
+function rBars(p) {
+  return '<div class="part wide">' + head(p.name) + '<div class="bars">' + p.rows.map(r => '<div class="brow ' + (r.cls || '') + '"><span class="bl">' + esc(r.label) + '</span><span class="track"><span class="fillb" style="width:' + Math.max(r.v > 0 ? 0.6 : 0, Math.min(100, r.w * 100)).toFixed(2) + '%"></span></span><span class="bv">' + r.v.toLocaleString('en-US') + '</span></div>').join('') + '</div></div>';
+}
+function rTable(p) {
+  return '<div class="part">' + head(p.name) + '<div class="hs"><table class="tbl"><thead><tr>' + p.head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+    p.rows.map((row, r) => '<tr>' + row.map((v, c) => (c === 0 ? '<th>' + esc(v) + '</th>' : '<td class="' + (p.cls[r + ',' + c] || '') + '">' + esc(fmt(v)) + '</td>')).join('') + '</tr>').join('') + '</tbody></table></div></div>';
+}
+function rGrid(p) {
+  const cols = p.g[0].length;
+  return '<div class="part">' + head(p.name) + '<div class="hs"><div class="grid" style="grid-template-columns:repeat(' + cols + ',40px)">' +
+    p.g.map((row, r) => row.map((ch, c) => {
+      const k = r + ',' + c;
+      let cls = p.cls[k] || '', txt = ch;
+      if (ch === '#') { cls = 'wall'; txt = ''; }
+      else if (ch === '.') txt = '';
+      if (p.text && p.text[k] !== undefined && ch !== 'S' && ch !== 'E') txt = p.text[k];
+      return '<div class="cell g ' + cls + '" title="(' + r + ',' + c + ')">' + esc(txt) + '</div>';
+    }).join('')).join('') + '</div></div></div>';
+}
+function treeLayout(p) {
+  const nodes = p.nodes, pos = {};
+  if (p.root === null || p.root === undefined || !nodes[p.root]) return { pos, ids: [] };
+  const ids = [];
+  if (p.pos) { (function walk(id) { if (id == null || !nodes[id]) return; ids.push(id); walk(nodes[id].l); walk(nodes[id].r); })(p.root); ids.forEach(id => { pos[id] = p.pos[id]; }); return { pos, ids }; }
+  const order = [];
+  (function walk(id, d) { if (id == null || !nodes[id]) return; walk(nodes[id].l, d + 1); order.push([id, d]); walk(nodes[id].r, d + 1); })(p.root, 0);
+  order.forEach(([id, d], i) => { pos[id] = [(i + 0.5) / order.length, d]; ids.push(id); });
+  return { pos, ids };
+}
+function rTree(p) {
+  const { pos, ids } = treeLayout(p);
+  if (!ids.length) return '<div class="part">' + head(p.name) + '<div class="emp">empty</div></div>';
+  const nodes = p.nodes;
+  const maxD = Math.max.apply(null, ids.map(id => pos[id][1]));
+  const W = p.w || Math.max(260, ids.length * (p.tag ? 86 : 48));
+  const LH = p.tag ? 78 : 66;
+  const H = (maxD + 1) * LH + (p.tag ? 24 : 8);
+  const X = id => 20 + pos[id][0] * (W - 40), Y = id => 26 + pos[id][1] * LH;
+  let edges = '', lbl = '', ns = '';
+  ids.forEach(id => {
+    ['l', 'r'].forEach(s => {
+      const c = nodes[id][s];
+      if (c == null || !nodes[c] || !pos[c]) return;
+      edges += '<line class="te" x1="' + X(id).toFixed(1) + '" y1="' + Y(id) + '" x2="' + X(c).toFixed(1) + '" y2="' + Y(c) + '"/>';
+      if (p.elab && p.elab[c]) lbl += '<text class="el" x="' + ((X(id) + X(c)) / 2 + (s === 'l' ? -6 : 6)).toFixed(1) + '" y="' + ((Y(id) + Y(c)) / 2 + 4) + '" text-anchor="' + (s === 'l' ? 'end' : 'start') + '">' + esc(p.elab[c]) + '</text>';
+    });
+  });
+  ids.forEach(id => {
+    const label = fmt(nodes[id].v);
+    const w = Math.max(34, label.length * 8.6 + 16);
+    const cls = (p.cls && p.cls[id]) || '';
+    ns += '<g class="tn ' + cls + '"><rect x="' + (X(id) - w / 2).toFixed(1) + '" y="' + (Y(id) - 16) + '" width="' + w.toFixed(1) + '" height="32" rx="16"/><text x="' + X(id).toFixed(1) + '" y="' + (Y(id) + 5) + '" text-anchor="middle">' + esc(label) + '</text></g>';
+    if (p.tag && p.tag[id]) ns += '<text class="tg" x="' + X(id).toFixed(1) + '" y="' + (Y(id) + 33) + '" text-anchor="middle">' + esc(p.tag[id]) + '</text>';
+  });
+  return '<div class="part">' + head(p.name) + '<div class="hs"><svg class="svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(p.name || 'tree') + '">' + edges + lbl + ns + '</svg></div></div>';
+}
+function rGraph(p) {
+  const W = 440, H = 300, pad = 34;
+  const at = {};
+  p.nodes.forEach(n => { at[n.id] = [pad + n.x * (W - 2 * pad), pad + n.y * (H - 2 * pad)]; });
+  const ek = (a, b) => (p.ecls[a + '-' + b] || p.ecls[b + '-' + a] || '');
+  let s = '';
+  p.edges.forEach(e => {
+    const [x1, y1] = at[e.a], [x2, y2] = at[e.b];
+    s += '<line class="ge ' + ek(e.a, e.b) + '" x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '"/>';
+  });
+  p.edges.forEach(e => {
+    const [x1, y1] = at[e.a], [x2, y2] = at[e.b];
+    s += '<text class="gw ' + ek(e.a, e.b) + '" x="' + ((x1 + x2) / 2).toFixed(1) + '" y="' + ((y1 + y2) / 2 + 5).toFixed(1) + '" text-anchor="middle">' + e.w + '</text>';
+  });
+  p.nodes.forEach(n => {
+    const [x, y] = at[n.id];
+    s += '<g class="tn ' + (p.cls[n.id] || '') + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="18"/><text x="' + x.toFixed(1) + '" y="' + (y + 5).toFixed(1) + '" text-anchor="middle">' + esc(n.id) + '</text></g>';
+    if (p.tag && p.tag[n.id] !== undefined) {
+      const below = y < H - 50;
+      s += '<text class="gt" x="' + x.toFixed(1) + '" y="' + (below ? y + 38 : y - 26).toFixed(1) + '" text-anchor="middle">' + esc(p.tag[n.id]) + '</text>';
+    }
+  });
+  return '<div class="part wide">' + head(p.name) + '<div class="hs"><svg class="svg gsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="weighted graph">' + s + '</svg></div></div>';
+}
+function rLL(p) {
+  const n = p.vals.length, SW = 70, BW = 42, BH = 36, top = 44;
+  const W = (n + 2) * SW, H = top + BH + 30;
+  const cx = slot => SW / 2 + slot * SW;
+  const slotOf = i => (i < 0 ? 0 : i >= n ? n + 1 : i + 1);
+  const at = {};
+  Object.keys(p.ptr).forEach(k => { const sl = slotOf(p.ptr[k]); (at[sl] = at[sl] || []).push(k); });
+  let s = '';
+  [0, n + 1].forEach(sl => { s += '<g class="none"><rect x="' + (cx(sl) - 24) + '" y="' + top + '" width="48" height="' + BH + '" rx="8"/><text x="' + cx(sl) + '" y="' + (top + 23) + '" text-anchor="middle">None</text></g>'; });
+  for (let i = 0; i < n; i++) {
+    const x = cx(i + 1);
+    s += '<g class="tn ' + (p.cls[i] || '') + '"><rect x="' + (x - BW / 2) + '" y="' + top + '" width="' + BW + '" height="' + BH + '" rx="8"/><text x="' + x + '" y="' + (top + 23) + '" text-anchor="middle">' + esc(p.vals[i]) + '</text></g>';
+    const t = slotOf(p.next[i]), from = i + 1;
+    const right = t > from;
+    const y = right ? top + 12 : top + BH - 10;
+    const x1 = right ? x + BW / 2 : x - BW / 2;
+    const x2 = right ? cx(t) - (t === n + 1 ? 24 : BW / 2) - 2 : cx(t) + (t === 0 ? 24 : BW / 2) + 2;
+    const hd = right ? -1 : 1;
+    s += '<g class="ar ' + (p.acls[i] || '') + '"><line x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '"/><polygon points="' + x2 + ',' + y + ' ' + (x2 + hd * 8) + ',' + (y - 5) + ' ' + (x2 + hd * 8) + ',' + (y + 5) + '"/></g>';
+  }
+  Object.keys(at).forEach(sl => { s += '<text class="pl" x="' + cx(Number(sl)) + '" y="' + (top - 10) + '" text-anchor="middle">' + esc(at[sl].join(', ')) + '</text>'; });
+  return '<div class="part">' + head('linked list (arrows = next)') + '<div class="hs"><svg class="svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="linked list">' + s + '</svg></div></div>';
+}
+function rIvals(p) {
+  const W = 560, LW = 78, pad = 14, RH = 30;
+  const H = p.rows.length * RH + 34;
+  const sx = v => LW + pad + ((v - p.min) / (p.max - p.min)) * (W - LW - 2 * pad);
+  const span = p.max - p.min;
+  const step = span <= 12 ? 1 : span <= 24 ? 2 : 5;
+  let s = '';
+  for (let v = p.min; v <= p.max; v += step) s += '<line class="gl" x1="' + sx(v) + '" y1="4" x2="' + sx(v) + '" y2="' + (H - 24) + '"/><text class="ax" x="' + sx(v) + '" y="' + (H - 8) + '" text-anchor="middle">' + v + '</text>';
+  p.rows.forEach((r, i) => {
+    const y = 6 + i * RH;
+    const last = i === p.rows.length - 1;
+    s += '<text class="rl' + (last ? ' strong' : '') + '" x="4" y="' + (y + 17) + '">' + esc(r.label) + '</text>';
+    r.bars.forEach(b => {
+      const x1 = sx(b.s), x2 = Math.max(sx(b.e), x1 + 4);
+      s += '<rect class="ib ' + (b.cls || '') + '" x="' + x1.toFixed(1) + '" y="' + (y + 4) + '" width="' + (x2 - x1).toFixed(1) + '" height="18" rx="5"/>';
+    });
+  });
+  return '<div class="part wide">' + head(p.name) + '<div class="hs"><svg class="svg isvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="intervals on a number line">' + s + '</svg></div></div>';
+}
+const RENDER = { arr: rArr, vars: rVars, map: rMap, buckets: rBuckets, stack: rStack, out: rOut, bars: rBars, table: rTable, grid: rGrid, tree: rTree, graph: rGraph, ll: rLL, ivals: rIvals };
+const renderParts = parts => parts.map(p => (RENDER[p.t] ? RENDER[p.t](p) : '')).join('');
+
+/* ---------- storage (optional) ---------- */
+const KEY = 'dsa-visual-lab-done-v1';
+let done = {};
+try { const raw = window.localStorage.getItem(KEY); const v = raw ? JSON.parse(raw) : {}; if (v && typeof v === 'object') done = v; } catch (e) { done = {}; }
+function saveDone() { try { window.localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) { /* storage not available: ticks last for this visit */ } }
+
+/* ---------- step player ---------- */
+const ICON = {
+  restart: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4v12M16 4 7 10l9 6z"/></svg>',
+  back: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4 6 10l7 6"/></svg>',
+  next: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 7 6-7 6"/></svg>',
+  play: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z" class="fillp"/></svg>',
+  pause: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12M14 4v12"/></svg>'
+};
+let activePlayer = null;
+let uid = 0;
+function makePlayer(host, demo, key) {
+  uid++;
+  const id = 'p' + uid;
+  const vals = {};
+  demo.inputs.forEach(inp => { vals[inp.id] = inp.def; });
+  host.innerHTML =
+    '<form class="inputs" novalidate>' + demo.inputs.map(inp => {
+      const fid = id + '-' + inp.id;
+      let field;
+      if (inp.type === 'range') field = '<span class="rng"><input id="' + fid + '" name="' + inp.id + '" type="range" min="' + inp.min + '" max="' + inp.max + '" value="' + esc(inp.def) + '"><output for="' + fid + '">' + esc(inp.def) + '</output></span>';
+      else if (inp.type === 'area') field = '<textarea id="' + fid + '" name="' + inp.id + '" rows="' + Math.min(6, inp.def.split('\n').length + 1) + '" spellcheck="false" autocomplete="off">' + esc(inp.def) + '</textarea>';
+      else field = '<input id="' + fid + '" name="' + inp.id + '" type="text" value="' + esc(inp.def) + '" spellcheck="false" autocomplete="off" autocapitalize="off">';
+      return '<label class="fld" for="' + fid + '"><span>' + esc(inp.label) + '</span>' + field + '</label>';
+    }).join('') +
+    '<div class="btns"><button type="submit" class="btn primary">Run</button><button type="button" class="btn ghost" data-a="example">Example</button></div>' +
+    '<p class="err" role="alert" hidden></p></form>' +
+    '<div class="stage"><div class="viz"><div class="draw" aria-live="off"></div>' +
+    '<div class="dock"><p class="cap" aria-live="polite"></p>' +
+    '<div class="ctrl">' +
+    '<button type="button" class="btn icon" data-a="restart" aria-label="Restart" title="Restart">' + ICON.restart + '</button>' +
+    '<button type="button" class="btn icon" data-a="back" aria-label="Step back" title="Step back (left arrow)">' + ICON.back + '</button>' +
+    '<button type="button" class="btn primary play" data-a="play" aria-label="Play" title="Play / pause (space)">' + ICON.play + '<span>Play</span></button>' +
+    '<button type="button" class="btn icon" data-a="next" aria-label="Step forward" title="Step forward (right arrow)">' + ICON.next + '</button>' +
+    '<label class="speed"><span>Speed</span><select aria-label="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>' +
+    '</div>' +
+    '<div class="scrub"><input type="range" min="0" max="0" value="0" aria-label="Step"><span class="stepno"></span></div></div>' +
+    '</div><div class="codebox"><div class="codehead">Python</div><pre class="code"></pre></div></div>';
+
+  const form = $('form', host), draw = $('.draw', host), cap = $('.cap', host), pre = $('.code', host), scrub = $('.scrub input', host), stepno = $('.stepno', host), err = $('.err', host), playBtn = $('.play', host), sel = $('select', host);
+  let steps = [], i = 0, timer = null, speed = 1, maxH = 0;
+
+  function readVals() { demo.inputs.forEach(inp => { const el = form.elements[inp.id]; if (el) vals[inp.id] = el.value; }); }
+  function build() {
+    let res;
+    try { res = runDemo(demo, vals); }
+    catch (e) {
+      err.textContent = e instanceof UserError ? e.message : 'Something went wrong with this input. Try the example.';
+      err.hidden = false;
+      return false;
+    }
+    err.hidden = true;
+    steps = res.steps;
+    pre.innerHTML = codeHtml(res.code);
+    scrub.max = String(Math.max(0, steps.length - 1));
+    i = 0; maxH = 0; draw.style.minHeight = '';
+    show();
+    return true;
+  }
+  function show() {
+    const st = steps[i];
+    if (!st) return;
+    draw.innerHTML = renderParts(st.parts);
+    draw.querySelectorAll('.hs').forEach(hs => {
+      if (hs.scrollWidth <= hs.clientWidth + 2) return;
+      const on = hs.querySelector('.on') || hs.querySelector('.bad');
+      if (!on) return;
+      const r = on.getBoundingClientRect(), hr = hs.getBoundingClientRect();
+      hs.scrollLeft = Math.max(0, hs.scrollLeft + (r.left + r.width / 2) - (hr.left + hr.width / 2));
+    });
+    const h = draw.offsetHeight;
+    if (h > maxH) { maxH = h; draw.style.minHeight = h + 'px'; }
+    cap.textContent = st.cap;
+    pre.querySelectorAll('.ln.hl').forEach(el => el.classList.remove('hl'));
+    const ln = st.line >= 0 ? pre.querySelector('.ln[data-i="' + st.line + '"]') : null;
+    if (ln) {
+      ln.classList.add('hl');
+      const top = ln.offsetTop - pre.clientHeight / 2 + ln.offsetHeight / 2;
+      if (ln.offsetTop < pre.scrollTop || ln.offsetTop + ln.offsetHeight > pre.scrollTop + pre.clientHeight) pre.scrollTop = Math.max(0, top);
+    }
+    scrub.value = String(i);
+    stepno.textContent = 'Step ' + (i + 1) + ' of ' + steps.length;
+    $('[data-a="back"]', host).disabled = i === 0;
+    $('[data-a="restart"]', host).disabled = i === 0;
+    $('[data-a="next"]', host).disabled = i >= steps.length - 1;
+  }
+  function setPlaying(on) {
+    if (timer) { clearInterval(timer); timer = null; }
+    if (on) {
+      if (i >= steps.length - 1) { i = 0; show(); }
+      timer = setInterval(() => { if (i >= steps.length - 1) { setPlaying(false); return; } i++; show(); }, 1300 / speed);
+    }
+    playBtn.innerHTML = (on ? ICON.pause + '<span>Pause</span>' : ICON.play + '<span>Play</span>');
+    playBtn.setAttribute('aria-label', on ? 'Pause' : 'Play');
+  }
+  const api = {
+    touched: false,
+    step(d) { api.touched = true; activePlayer = api; setPlaying(false); i = Math.max(0, Math.min(steps.length - 1, i + d)); show(); },
+    toggle() { api.touched = true; activePlayer = api; setPlaying(!timer); },
+    stop() { setPlaying(false); },
+    play() { activePlayer = api; setPlaying(true); }
+  };
+  host.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]');
+    if (!b || !host.contains(b)) return;
+    activePlayer = api; api.touched = true;
+    const a = b.getAttribute('data-a');
+    if (a === 'restart') { setPlaying(false); i = 0; show(); }
+    else if (a === 'back') api.step(-1);
+    else if (a === 'next') api.step(1);
+    else if (a === 'play') api.toggle();
+    else if (a === 'example') {
+      demo.inputs.forEach(inp => { const el = form.elements[inp.id]; if (el) { el.value = inp.def; if (inp.type === 'range') { const o = el.parentNode.querySelector('output'); if (o) o.textContent = inp.def; } } });
+      readVals(); setPlaying(false); build();
+    }
+  });
+  form.addEventListener('submit', e => { e.preventDefault(); activePlayer = api; api.touched = true; readVals(); setPlaying(false); build(); });
+  form.addEventListener('input', e => {
+    api.touched = true;
+    if (e.target.type === 'range') {
+      const o = e.target.parentNode.querySelector('output');
+      if (o) o.textContent = e.target.value;
+      readVals(); setPlaying(false);
+      if (build()) { i = steps.length - 1; show(); }
+    }
+  });
+  form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'TEXTAREA' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit')); } });
+  scrub.addEventListener('input', () => { activePlayer = api; api.touched = true; setPlaying(false); i = Number(scrub.value) || 0; show(); });
+  sel.addEventListener('change', () => { speed = Number(sel.value) || 1; if (timer) setPlaying(true); });
+  build();
+  return api;
+}
+
+/* ---------- pages ---------- */
+const byId = {};
+LESSONS.forEach((l, i) => { l.n = i; byId[l.id] = l; });
+const PLAN = [
+  { day: 'Start here', note: 'Read once before day 1', ids: ['python-basics', 'big-o'] },
+  { day: 'Day 1', ids: ['arrays', 'hashing', 'two-pointers'], extra: ['strings'] },
+  { day: 'Day 2', ids: ['stack', 'binary-search', 'sliding-window'], extra: ['queue'] },
+  { day: 'Day 3', ids: ['linked-list', 'trees', 'bst'] },
+  { day: 'Day 4', ids: ['graphs-bfs', 'graphs-dfs', 'dijkstra'] },
+  { day: 'Day 5', ids: ['heap', 'intervals'], extra: ['sorting'] },
+  { day: 'Day 6', ids: ['recursion', 'backtracking', 'dp'] },
+  { day: 'Day 7', note: 'Mock interview: 45 minutes, plain editor, talk out loud', ids: ['interview-method'] }
+];
+const main = $('#main'), nav = $('#lessons');
+let players = [];
+
+function tick(id) { return '<span class="tick' + (done[id] ? ' on' : '') + '" aria-hidden="true"></span>'; }
+function renderNav(cur) {
+  nav.innerHTML = '<li><a href="#home" class="navl' + (cur ? '' : ' cur') + '"' + (cur ? '' : ' aria-current="page"') + '><span class="tick home" aria-hidden="true"></span>All animated lessons</a></li>' +
+    LESSONS.map(l => '<li><a href="#' + l.id + '" class="navl' + (cur === l.id ? ' cur' : '') + '"' + (cur === l.id ? ' aria-current="page"' : '') + '>' + tick(l.id) + esc(l.short) + (done[l.id] ? '<span class="sr"> (done)</span>' : '') + '</a></li>').join('');
+  const n = LESSONS.filter(l => done[l.id]).length;
+  $('#progress').textContent = n + ' of ' + LESSONS.length + ' done';
+  $('#progbar').style.width = (100 * n / LESSONS.length).toFixed(1) + '%';
+  const c = nav.querySelector('.cur');
+  if (c && nav.scrollWidth > nav.clientWidth) { try { c.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* old browsers */ } }
+}
+function videosHtml(id) {
+  const list = (window.VIDEOS && Array.isArray(window.VIDEOS[id])) ? window.VIDEOS[id].filter(v => v && typeof v.url === 'string' && /^https:\/\//.test(v.url)) : [];
+  if (!list.length) return '<p class="muted">Videos coming.</p>';
+  return '<ul class="vids">' + list.map(v => '<li><a href="' + esc(v.url) + '" target="_blank" rel="noopener">' + esc(v.title || 'Video') + '</a><span class="meta">' + esc([v.channel, v.minutes ? v.minutes + ' min' : ''].filter(Boolean).join(', ')) + '</span>' + (v.why ? '<span class="why">' + esc(v.why) + '</span>' : '') + '</li>').join('') + '</ul>';
+}
+function stopPlayers() { players.forEach(p => p.stop()); players = []; activePlayer = null; }
+
+function renderLesson(l) {
+  stopPlayers();
+  const prev = LESSONS[l.n - 1], next = LESSONS[l.n + 1];
+  const demosHtml = l.method ? methodHtml() :
+    '<section class="lab" aria-label="Animated example">' +
+    (l.demos.length > 1 ? '<div class="tabs" role="tablist">' + l.demos.map((d, i) => '<button type="button" role="tab" class="tab' + (i === 0 ? ' cur' : '') + '" aria-selected="' + (i === 0) + '" data-tab="' + i + '">' + esc(d.name) + '</button>').join('') + '</div>' : '<div class="tabs one"><span class="tab cur">' + esc(l.demos[0].name) + '</span></div>') +
+    l.demos.map((d, i) => '<div class="demo" data-demo="' + i + '"' + (i ? ' hidden' : '') + '></div>').join('') + '</section>';
+  main.innerHTML =
+    '<article class="lesson">' +
+    '<header class="lhead"><div class="ltext"><h1>' + esc(l.title) + '</h1><p class="what">' + esc(l.what) + '</p><p class="life"><b>Picture it:</b> ' + esc(l.life) + '</p></div>' +
+    '<button type="button" class="btn donebtn' + (done[l.id] ? ' on' : '') + '" aria-pressed="' + !!done[l.id] + '">' + tick(l.id) + '<span>' + (done[l.id] ? 'Done' : 'Mark as done') + '</span></button></header>' +
+    demosHtml +
+    '<div class="info">' +
+    (l.cost.length ? '<section class="card"><h2>Cost</h2><dl class="cost">' + l.cost.map(c => '<dt>' + esc(c[0]) + '</dt><dd>' + esc(c[1]) + '</dd>').join('') + '</dl></section>' : '') +
+    '<section class="card"><h2>Use it in an interview when</h2><p>' + esc(l.use) + '</p><h3>Practice</h3><ul>' + l.problems.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul></section>' +
+    '<section class="card"><h2>Common mistakes</h2><ul class="mist">' + l.mistakes.map(m => '<li>' + esc(m) + '</li>').join('') + '</ul></section>' +
+    '<section class="card"><h2>Watch</h2>' + videosHtml(l.id) + '</section>' +
+    '</div>' +
+    (l.extra ? '<section class="card extra"><h2>' + esc(l.extra.title) + '</h2><pre class="code static">' + codeHtml(l.extra.code) + '</pre></section>' : '') +
+    '<nav class="pager" aria-label="Lessons">' + (prev ? '<a class="btn ghost" href="#' + prev.id + '">← ' + esc(prev.short) + '</a>' : '<a class="btn ghost" href="#home">← Start</a>') + (next ? '<a class="btn ghost" href="#' + next.id + '">' + esc(next.short) + ' →</a>' : '<a class="btn ghost" href="#home">Start →</a>') + '</nav>' +
+    '</article>';
+  if (!l.method) {
+    main.querySelectorAll('.demo').forEach((el, i) => { players[i] = makePlayer(el, l.demos[i], l.id + i); });
+    activePlayer = players[0];
+    main.querySelectorAll('.tab[data-tab]').forEach(t => t.addEventListener('click', () => {
+      const k = Number(t.getAttribute('data-tab'));
+      players.forEach(p => p.stop());
+      main.querySelectorAll('.tab[data-tab]').forEach(x => { const on = x === t; x.classList.toggle('cur', on); x.setAttribute('aria-selected', String(on)); });
+      main.querySelectorAll('.demo').forEach((d, i) => { d.hidden = i !== k; });
+      activePlayer = players[k];
+    }));
+    if (!reduceMotion) setTimeout(() => { if (activePlayer === players[0] && players[0] && !players[0].touched) players[0].play(); }, 700);
+  } else {
+    main.querySelectorAll('.chk input').forEach(cb => cb.addEventListener('change', () => cb.closest('.chk').classList.toggle('on', cb.checked)));
+  }
+  const db = $('.donebtn', main);
+  db.addEventListener('click', () => {
+    done[l.id] = !done[l.id];
+    if (!done[l.id]) delete done[l.id];
+    saveDone();
+    db.classList.toggle('on', !!done[l.id]);
+    db.setAttribute('aria-pressed', String(!!done[l.id]));
+    db.innerHTML = tick(l.id) + '<span>' + (done[l.id] ? 'Done' : 'Mark as done') + '</span>';
+    renderNav(l.id);
+  });
+}
+
+function methodHtml() {
+  const steps = [
+    ['Restate and clarify', 'Say the problem in your own words. Ask about input size, empty input, duplicates, negative numbers, sorted or not.', '"So I get a list of numbers and a target, and I return two indexes. Can the list be empty? Can I use the same item twice?"'],
+    ['Work an example', 'Write a small input and the answer by hand. Add one edge case.', '"For [2, 7, 11, 15] and 9 the answer is [0, 1]."'],
+    ['Brute force, with its cost', 'Say the simplest correct idea and its Big O. Do not code it unless asked.', '"Check every pair: O(n²) time, O(1) space."'],
+    ['Find a better idea', 'Ask: which lesson fits? Sorted means two pointers or binary search. "Seen before" means a dict. Shortest steps means BFS.', '"If I remember each number in a dict, I can find the partner in one step: O(n)."'],
+    ['Write the code while talking', 'Clear names, small helper functions, say each part as you write it.', '"seen maps a value to its index. For each x I look for target minus x."'],
+    ['Test by hand', 'Run your example through the code line by line. Then the edge cases: empty, one item, all the same, very big.', '"i = 0: need 7, not seen, store 2. i = 1: need 2, found at 0. Return [0, 1]."']
+  ];
+  const time = [['Clarify + example', 5], ['Brute force + better idea', 8], ['Code', 20], ['Test + fix', 8], ['Your questions', 4]];
+  return '<section class="lab method" aria-label="Six steps">' +
+    '<div class="timeline" role="img" aria-label="45 minutes: clarify and example 5, ideas 8, code 20, test 8, questions 4">' + time.map((t, i) => '<div class="seg s' + i + '" style="flex:' + t[1] + '"><b>' + t[1] + ' min</b><span>' + esc(t[0]) + '</span></div>').join('') + '</div>' +
+    '<ol class="steps6">' + steps.map((s, i) => '<li class="chk"><label><input type="checkbox"><span class="num">' + (i + 1) + '</span><span class="st"><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span><q>' + esc(s[2]) + '</q></span></label></li>').join('') + '</ol>' +
+    '<p class="muted small">Tick the steps during a mock round. These ticks are not saved.</p></section>';
+}
+
+function renderHome() {
+  stopPlayers();
+  const sites = Array.isArray(window.VISUAL_SITES) ? window.VISUAL_SITES.filter(s => s && typeof s.url === 'string' && /^https:\/\//.test(s.url)) : [];
+  const chip = id => { const l = byId[id]; return l ? '<a class="chip' + (done[id] ? ' done' : '') + '" href="#' + id + '">' + tick(id) + esc(l.short) + '</a>' : ''; };
+  main.innerHTML =
+    '<section class="home">' +
+    '<header class="hhead"><div><h1>DSA Visual Lab</h1><p class="lead">Watch each data structure move, step by step, next to the Python that moves it. Change the input and run it again.</p></div>' +
+    '<ul class="howto"><li><b>Play</b> or step with <kbd>←</kbd> <kbd>→</kbd></li><li><kbd>Space</kbd> plays and pauses</li><li>Highlighted line = the line running now</li></ul></header>' +
+    '<p class="lead">This lab is part of the <a href="../">14-day study plan</a>. Each day of the plan links to the lessons it needs. You can also open any lesson below.</p>' +
+    '<h2>Try one now</h2><p class="muted">Binary search: watch lo, mid and hi close in on the target.</p><section class="lab"><div class="demo" id="homedemo"></div></section>' +
+    '<h2>All lessons</h2><ol class="all">' + LESSONS.map(l => '<li><a href="#' + l.id + '">' + tick(l.id) + '<span><b>' + esc(l.title) + '</b><span>' + esc(l.what) + '</span></span></a></li>').join('') + '</ol>' +
+    (sites.length ? '<h2>Other visual tools</h2><ul class="sites">' + sites.map(s => '<li><a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.name || s.url) + '</a>' + (s.why ? '<span>' + esc(s.why) + '</span>' : '') + '</li>').join('') + '</ul>' : '') +
+    '</section>';
+  players = [makePlayer($('#homedemo'), byId['binary-search'].demos[0], 'home')];
+  activePlayer = players[0];
+}
+
+function route() {
+  const h = (location.hash || '').replace(/^#/, '');
+  const id = /^[a-z0-9-]+$/.test(h) ? h : '';
+  const l = byId[id];
+  if (l) { renderLesson(l); renderNav(l.id); }
+  else { renderHome(); renderNav(null); }
+  window.scrollTo(0, 0);
+  main.focus({ preventScroll: true });
+}
+window.addEventListener('hashchange', route);
+document.addEventListener('keydown', e => {
+  if (!activePlayer || e.altKey || e.ctrlKey || e.metaKey) return;
+  const t = e.target, tag = t && t.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); activePlayer.step(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); activePlayer.step(-1); }
+  else if ((e.key === ' ' || e.code === 'Space') && tag !== 'BUTTON' && tag !== 'A') { e.preventDefault(); activePlayer.toggle(); }
+});
+route();
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mistake log | DSA Prep</title><meta name="description" content="A mistake log with spaced re-solve ticks, saved in your browser."><link rel="stylesheet" href="assets/site.css"></head><body><header class="top"><a class="brand" href="index.html">DSA Prep</a><nav aria-label="Site"><a href="index.html">Plan</a><a href="lab/">Visual lab</a><a href="problems.html">Predicted problems</a><a href="interview.html">The interview</a><a href="googleyness.html">Googleyness</a><a href="topics.html">All topics</a><a href="python.html">Python</a><a href="log.html" class="cur" aria-current="page">Mistake log</a></nav></header><main><h1>Mistake log</h1>
+<p class="lead">Write one line for every problem you could not solve cleanly, on the same day. Re-solve it from a blank page after 1 day, 3 days and 7 days, and tick each time. You learn from this list, not from the problems you got right.</p>
+<form id="logform" class="logform">
+<label>Problem<input name="problem" required placeholder="Two Sum"></label>
+<label>Pattern<input name="pattern" placeholder="Hash table"></label>
+<label>What went wrong<select name="kind"><option>Did not know the pattern</option><option>Knew it, could not code it</option><option>Bug (index, off by one)</option><option>Wrong or missing cost</option><option>Did not test</option><option>Ran out of time</option><option>Went silent</option></select></label>
+<label class="wide">The rule I learned, in one sentence<input name="rule" required placeholder="&quot;Have I seen what I need?&quot; means use a dict"></label>
+<button class="btn" type="submit">Add to the log</button>
+</form>
+<div class="tw"><table id="logtable"><thead><tr><th>Date</th><th>Problem</th><th>Pattern</th><th>What went wrong</th><th>Rule</th><th>+1 day</th><th>+3 days</th><th>+7 days</th><th></th></tr></thead><tbody></tbody></table></div>
+<p id="logempty" class="muted">Nothing logged yet.</p>
+<h2>Use another device</h2>
+<p>Your ticks and this log are saved in this browser only. To continue on your phone or another computer, copy the code here and paste it there.</p>
+<div class="xfer"><button class="btn2" type="button" id="exportbtn">Copy my progress code</button><textarea id="xferbox" rows="3" aria-label="Progress code" placeholder="Paste a progress code here"></textarea><button class="btn2" type="button" id="importbtn">Load this code</button><span id="xfermsg" class="muted" role="status"></span></div></main><footer><p>Free study notes. Problem links go to LeetCode; videos belong to their creators. Progress is saved in this browser only.</p></footer><script src="assets/site.js"></script></body></html>

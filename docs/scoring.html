@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How you are scored | DSA Prep</title><meta name="description" content="How you are scored"><link rel="stylesheet" href="assets/site.css"></head><body><header class="top"><a class="brand" href="index.html">DSA Prep</a><nav aria-label="Site"><a href="index.html">Plan</a><a href="lab/">Visual lab</a><a href="problems.html">Predicted problems</a><a href="interview.html" class="cur" aria-current="page">The interview</a><a href="googleyness.html">Googleyness</a><a href="topics.html">All topics</a><a href="python.html">Python</a><a href="log.html">Mistake log</a></nav></header><main><nav class="sub" aria-label="The interview"><a href="interview.html">How it runs</a><a href="scoring.html" class="cur" aria-current="page">How you are scored</a><a href="mock.html">A full mock, scripted</a><a href="mistakes.html">Where people fail</a><a href="stages.html">Stage by stage</a><a href="readiness.html">Readiness test</a></nav><article class="md" data-page="scoring"><h1 id="how-you-are-scored">How you are scored</h1>
+
+<p>Written from the interviewer's side: "I" is the interviewer, "he" or "you" is the candidate. The scoring details are reported by candidates and guides, not published by Google.</p>
+
+<h2 id="how-the-scoring-works-reported-not-confirmed">How the scoring works (reported, not confirmed)</h2>
+
+<ul>
+<li>Each interviewer writes notes during the round and a written feedback report afterwards. Reported deadline: about 48 hours for a screen, up to about a week for later rounds (Levels.fyi 2020, old).</li>
+<li>Each interviewer gives one score at the level the recruiter targets (L4 for you). Reported 6-point scale: Strong No Hire, No Hire, Lean No Hire, Lean Hire, Hire, Strong Hire. interviewing.io says 7 points, with an "on the fence" middle. Not confirmed.</li>
+<li>No pass mark is published. Reported: Hire and Strong Hire nearly always move on; Lean Hire depends on the written evidence; one weak round is survivable if the others are clear ("consistency across rounds matters more than perfection in one", a 2026 L4 candidate post).</li>
+<li>A hiring committee of people who did not interview you reads the written notes, not your face. So what matters is what the interviewer can WRITE: your exact words, your code, your complexity, your tests. If you do something good silently, it does not exist in the packet.</li>
+<li>Coding is weighted most at L4 (Hello Interview guide, 2026). G&amp;L is a real gate with a low bar: arrogance, blame or invented stories can sink you; a polite, specific, honest candidate usually clears it. Sources disagree on how heavy a G&amp;L "No Hire" is.</li>
+</ul>
+
+<h2 id="coding-round-at-l4-my-rubric-6-dimensions">Coding round at L4: my rubric (6 dimensions)</h2>
+
+<p>This is how I would structure my feedback. It is my synthesis of the reported grading points (problem solving, code, communication, handling ambiguity, edge cases, testing), not Google's form.</p>
+
+<p><strong>A. Understanding the problem (scoping the vague prompt)</strong></p>
+
+<ul>
+<li>Lean No Hire: starts coding in the first 2 minutes. Misses an input type, a boundary or an empty case. Builds the wrong problem and finds out at minute 25.</li>
+<li>Hire: restates the problem in one sentence. Asks 3 to 5 useful questions (input size, order, duplicates, empty input, what to return when there is no answer). Writes one small example and checks it with me. Done by minute 8.</li>
+<li>Strong Hire: also asks the question that changes the algorithm ("Are timestamps in order?", "Can the graph have cycles?"), and states assumptions out loud so I can write them down.</li>
+</ul>
+
+<p><strong>B. Problem solving and algorithm choice</strong></p>
+
+<ul>
+<li>Lean No Hire: no brute force, or stuck on one idea. Needs 3 or more hints. Cannot say why the idea is correct.</li>
+<li>Hire: gives a brute force with its cost in under 2 minutes, then finds the better idea alone or after one small hint. Says the time and space cost before coding, and it is right.</li>
+<li>Strong Hire: names 2 approaches and picks one with a reason ("heap is O(n log k), quickselect is O(n) average but harder to get right; I will do the heap"). Sees the trade-off without being asked.</li>
+</ul>
+
+<p><strong>C. Code (correct, clean Python)</strong></p>
+
+<ul>
+<li>Lean No Hire: code does not run in my head: undefined names, wrong indices, loops that never end. Huge functions. Single-letter names everywhere. Uses <code>list.pop(0)</code> in a BFS and does not know it is O(n).</li>
+<li>Hire: working code for the main idea in about 15 minutes. Small helper functions. Clear names. Uses the right standard library tools (<code>collections.deque</code>, <code>heapq</code>, <code>dict</code>, <code>set</code>). One or two small bugs are fine if he finds them himself.</li>
+<li>Strong Hire: code is close to production style: guard clauses for empty input, no repeated logic, comments only where the logic is not obvious. Finishes with time to spare.</li>
+</ul>
+
+<p><strong>D. Testing and debugging</strong></p>
+
+<ul>
+<li>Lean No Hire: says "I think it works". No dry run. I find the bug. ("Work on testability and debugging" appears in 3 separate reported feedbacks. It is the most common written criticism.)</li>
+<li>Hire: picks 2 or 3 test cases (normal, edge, tricky), walks the code line by line with a small table of variable values, finds and fixes his own bug.</li>
+<li>Strong Hire: chooses test cases that target the risky lines on purpose ("this tests the <code>&lt;=</code> at the window boundary"). Writes them as asserts.</li>
+</ul>
+
+<p><strong>E. Communication</strong></p>
+
+<ul>
+<li>Lean No Hire: long silences (over 60 seconds with no words). Or the opposite: talks for 5 minutes without a decision. Sentences trail off so I cannot write down what he decided. Does not take a hint when I give it.</li>
+<li>Hire: says what he is doing before he does it ("Step one: build the adjacency list"). Short sentences that end. Checks in with me at decision points. Takes hints quickly and says what changed.</li>
+<li>Strong Hire: I could write my feedback from his own words. He summarises at the end: approach, cost, what he would test more.</li>
+</ul>
+
+<p><strong>F. Follow-ups (adapting to a changed constraint)</strong></p>
+
+<ul>
+<li>Lean No Hire: freezes or restarts from zero when I change the problem. Gives a wrong complexity for the new version ("still O(1)" when it is not; this exact mistake is in a failed 2025 report).</li>
+<li>Hire: explains how the solution changes and the new cost for 1 or 2 follow-ups. May code a small part of one.</li>
+<li>Strong Hire: answers 2 or 3 follow-ups, including a scale one ("what if this runs on 1,000 machines?"), with honest limits.</li>
+</ul>
+
+<p><strong>What I would write (examples, my words):</strong></p>
+
+<ul>
+<li>Hire: "Asked good questions about window boundaries. Gave brute force O(n) per query, then optimised to amortised O(1) with a deque and a count map without hints. Coded cleanly in 14 min. Found an off-by-one at the boundary during his own dry run. Handled the out-of-order follow-up with a heap and lazy delete; complexity correct. Communication clear, sometimes quiet while coding. Hire."</li>
+<li>Lean No Hire: "Started coding before agreeing the approach. Needed two hints to reach BFS. Code had an index bug I pointed out. Did not test. Could not state space complexity. Ran out of time for follow-ups. Lean No Hire."</li>
+</ul>
+
+<h2 id="gl-round-at-l4-my-rubric-6-dimensions">G&amp;L round at L4: my rubric (6 dimensions)</h2>
+
+<p>Built from the reported themes (thrive in ambiguity, value feedback, challenge the status quo, put the user first, do the right thing, care about the team; "emergent leadership" for people without a title). Those lists come from prep guides, not from Google. Reported, not confirmed.</p>
+
+<p><strong>A. Ownership and initiative ("emergent leadership")</strong></p>
+
+<ul>
+<li>Lean No Hire: stories where he waited to be told. "We" everywhere, so I cannot find his part.</li>
+<li>Hire: at least one story where he saw a gap nobody owned and stepped in (for example a shared standard or a platform). Clear "I did" actions.</li>
+<li>Strong Hire: he stepped in, brought others along, and left something that lasts (a standard others still use, a library adopted fleet-wide) with a number.</li>
+</ul>
+
+<p><strong>B. Collaboration and handling conflict</strong></p>
+
+<ul>
+<li>Lean No Hire: blames the other team. Wins by authority or by escalating. Speaks badly about colleagues or a past employer.</li>
+<li>Hire: describes the other side's real concern fairly, changes his approach to address it, keeps the relationship.</li>
+<li>Strong Hire: turns opponents into users (for example by building a demo with their real case), and can say what he would do differently.</li>
+</ul>
+
+<p><strong>C. Ambiguity and priorities</strong></p>
+
+<ul>
+<li>Lean No Hire: "the requirements were bad" and stops there. Or waits for full clarity.</li>
+<li>Hire: makes a reasonable first version, writes down assumptions, checks them early with users or owners.</li>
+<li>Strong Hire: explains how he decided what to do first (risk, user impact), and what he deliberately did not do.</li>
+</ul>
+
+<p><strong>D. Humility, feedback and learning from failure</strong></p>
+
+<ul>
+<li>Lean No Hire: a "failure" that is really a boast. No lesson. Defensive when I probe.</li>
+<li>Hire: a real mistake or miss, his own part named, the fix, and a lesson he now applies.</li>
+<li>Strong Hire: shows the lesson changed a system or a habit (for example "we now verify real cluster state, not the tool's exit code"), and he invites feedback.</li>
+</ul>
+
+<p><strong>E. User focus and doing the right thing</strong></p>
+
+<ul>
+<li>Lean No Hire: optimises for his own convenience or the deadline over user harm.</li>
+<li>Hire: names the user and the harm, chooses the safe option, tells the right people.</li>
+<li>Strong Hire: weighs options openly (delay, partial ship, feature flag), and says who decides.</li>
+</ul>
+
+<p><strong>F. Evidence quality and communication</strong></p>
+
+<ul>
+<li>Lean No Hire: vague, no numbers, story over 4 minutes, trails off, or sounds rehearsed and fake. Inconsistent details under probing (interviewers probe for invented stories).</li>
+<li>Hire: STAR in under 2 to 3 minutes, Situation short, most time on Action, one number in the Result. Holds up under 2 or 3 follow-ups.</li>
+<li>Strong Hire: crisp, honest about what he did not do, details stay consistent at the third "why".</li>
+</ul>
+</article></main><footer><p>Free study notes. Problem links go to LeetCode; videos belong to their creators. Progress is saved in this browser only.</p></footer><script src="assets/site.js"></script></body></html>

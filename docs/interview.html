@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How the Google interview runs | DSA Prep</title><meta name="description" content="How the Google interview runs"><link rel="stylesheet" href="assets/site.css"></head><body><header class="top"><a class="brand" href="index.html">DSA Prep</a><nav aria-label="Site"><a href="index.html">Plan</a><a href="lab/">Visual lab</a><a href="problems.html">Predicted problems</a><a href="interview.html" class="cur" aria-current="page">The interview</a><a href="googleyness.html">Googleyness</a><a href="topics.html">All topics</a><a href="python.html">Python</a><a href="log.html">Mistake log</a></nav></header><main><nav class="sub" aria-label="The interview"><a href="interview.html" class="cur" aria-current="page">How it runs</a><a href="scoring.html">How you are scored</a><a href="mock.html">A full mock, scripted</a><a href="mistakes.html">Where people fail</a><a href="stages.html">Stage by stage</a><a href="readiness.html">Readiness test</a></nav><article class="md" data-page="interview"><h1 id="how-the-google-interview-runs">How the Google interview runs</h1>
+
+<p>This page is the whole process in order, so nothing on the day is a surprise. Details come from Google's own candidate guidance and from candidate reports between 2024 and 2026. Your recruiter tells you your exact loop: when in doubt, ask them.</p>
+
+<h2 id="the-loop-for-a-software-engineer-at-l3-or-l4">The loop for a software engineer at L3 or L4</h2>
+
+<div class="tw"><table>
+<thead>
+<tr>
+  <th>Step</th>
+  <th>What it is</th>
+  <th>Length</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Hiring assessment</td>
+  <td>A short online questionnaire about how you work. No code.</td>
+  <td>About 30 minutes</td>
+</tr>
+<tr>
+  <td>Round 1 (video call)</td>
+  <td>1 coding interview, and 1 Googleyness and Leadership interview</td>
+  <td>45 minutes each</td>
+</tr>
+<tr>
+  <td>Round 2 (video call or in an office)</td>
+  <td>2 more coding interviews</td>
+  <td>45 minutes each</td>
+</tr>
+<tr>
+  <td>Hiring committee</td>
+  <td>People who did not meet you read the interviewers' written feedback</td>
+  <td>No meeting for you</td>
+</tr>
+<tr>
+  <td>Team match</td>
+  <td>Calls with managers who have an open place</td>
+  <td>30 to 45 minutes each</td>
+</tr>
+<tr>
+  <td>Offer</td>
+  <td>Level, location and pay</td>
+  <td></td>
+</tr>
+</tbody>
+</table></div>
+
+<ul>
+<li><strong>No system design round at L4.</strong> It becomes standard at L5.</li>
+<li>The whole process often takes 6 to 8 weeks.</li>
+<li>You choose the programming language. This site uses Python.</li>
+<li><strong>Do not use AI during an interview.</strong> Google says this leads to disqualification.</li>
+</ul>
+
+<h2 id="what-a-coding-interview-looks-like">What a coding interview looks like</h2>
+
+<ul>
+<li>A video call with one engineer. They share a <strong>Google Doc</strong> or a very simple editor.</li>
+<li>You cannot run the code. There is no autocomplete and no error highlighting. You test by reading your own code line by line.</li>
+<li>The interviewer describes one problem, often as a short story ("we have a data centre floor..."). It is vague on purpose. You are expected to ask questions.</li>
+<li>After you solve it they change one rule ("what if the timestamps are not in order?"). These follow-ups are part of the score.</li>
+<li>In an office, it is the same thing on a laptop or a whiteboard.</li>
+<li>The interviewer writes notes while you talk. What they can write down is what the committee sees. So say your decisions in short, finished sentences.</li>
+</ul>
+
+<h2 id="the-45-minute-clock">The 45-minute clock</h2>
+
+<div class="tw"><table>
+<thead>
+<tr>
+  <th>Minutes</th>
+  <th>What you do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>0 to 3</td>
+  <td>Hello. One line about you if they ask.</td>
+</tr>
+<tr>
+  <td>3 to 8</td>
+  <td>Repeat the problem in your own words. Ask 3 to 5 questions. Agree one small example.</td>
+</tr>
+<tr>
+  <td>8 to 12</td>
+  <td>Say the simple, slow solution and its cost. Do not code it unless asked.</td>
+</tr>
+<tr>
+  <td>12 to 17</td>
+  <td>Say the better idea and its cost. Wait for the interviewer to agree.</td>
+</tr>
+<tr>
+  <td>17 to 31</td>
+  <td>Write the code, saying each block before you type it.</td>
+</tr>
+<tr>
+  <td>31 to 37</td>
+  <td>Test by hand with 2 or 3 cases. Find and fix your own bug.</td>
+</tr>
+<tr>
+  <td>37 to 43</td>
+  <td>Follow-up questions.</td>
+</tr>
+<tr>
+  <td>43 to 45</td>
+  <td>Your question for them.</td>
+</tr>
+</tbody>
+</table></div>
+
+<h2 id="the-six-steps-use-them-on-every-practice-problem">The six steps (use them on every practice problem)</h2>
+
+<ol>
+<li><strong>Repeat and clarify.</strong> "So I get a list of numbers and a target, and I return two indexes. Can the list be empty? Can numbers repeat? How big can it be?"</li>
+<li><strong>Work an example.</strong> Write a small input and its answer. Add one tricky case.</li>
+<li><strong>Brute force, with its cost.</strong> "Check every pair: O(n^2) time, O(1) space." A correct slow answer is better than silence.</li>
+<li><strong>Better idea, with its cost.</strong> "If I remember each number in a dict, I find the partner in one step: O(n) time, O(n) space."</li>
+<li><strong>Code while talking.</strong> Real Python, clear names, small helper functions.</li>
+<li><strong>Test by hand.</strong> Walk your example through the code line by line with a small table of variable values. Then the edges: empty input, one item, duplicates, very large.</li>
+</ol>
+
+<h2 id="what-google-says-it-expects-in-coding-rounds">What Google says it expects in coding rounds</h2>
+
+<ul>
+<li>Real code, not pseudo-code, with correct syntax.</li>
+<li>The right data structure for the job, and the time and space cost of your solution in Big-O.</li>
+<li>You think aloud and state your assumptions.</li>
+<li>You find edge cases and test your own code.</li>
+<li>You take hints. The interviewer is there to help, and using a hint well is a good sign.</li>
+<li>Topics named in the guidance: hash tables, heaps, trees (including binary search trees and tries), graphs, sorting, recursion, and shortest-path algorithms such as Dijkstra.</li>
+</ul>
+
+<h2 id="set-up-your-practice-the-same-way">Set up your practice the same way</h2>
+
+<ol>
+<li>Make a Google Doc called "Practice". Set the font to Courier New or Roboto Mono.</li>
+<li>In Tools &gt; Preferences, turn off automatic capitalisation, smart quotes, autocorrect and link detection.</li>
+<li>Indent with 4 spaces.</li>
+<li>Solve every practice problem in that doc first. Paste it into LeetCode only after you have tested it by hand. Count the bugs the run finds: the goal is 0 or 1.</li>
+<li>No AI tools and no autocomplete while you practise.</li>
+</ol>
+
+<h2 id="the-googleyness-and-leadership-interview">The Googleyness and Leadership interview</h2>
+
+<p>One 45-minute conversation with no code. You tell short true stories from your work and answer "what would you do if..." questions. See the Googleyness page for the questions and the shape of a good answer.</p>
+</article></main><footer><p>Free study notes. Problem links go to LeetCode; videos belong to their creators. Progress is saved in this browser only.</p></footer><script src="assets/site.js"></script></body></html>
