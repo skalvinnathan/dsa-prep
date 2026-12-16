@@ -4,15 +4,15 @@
 
 A one-page-a-day path to learn data structures and algorithms in Python, written for a working engineer who has never studied DSA and is aiming at Google-style coding rounds.
 
-14 learning days (Thu 17 Dec to Wed 30 Dec 2026), then 5 rehearsal days up to the interview on Tue 5 Jan 2027. Every day also has an extra 30 minutes: one more problem or a Googleyness answer.
+30 minutes a day: 19 short daily pages from Thu 17 Dec 2026 to Mon 4 Jan 2027, the day before Round 1. Each has a few minutes of video and one or two problems, or a Googleyness task. The full 14-lesson course is kept for days with more time.
 
-Each day page has six steps: watch one video per topic, see the idea move in the visual lab, read the idea with do and do not, type the tested Python pattern, solve the named problems (with hints), and close the day.
+Each full lesson has six steps: watch one video per topic, see the idea move in the visual lab, read the idea with do and do not, type the tested Python pattern, solve the named problems (with hints), and close the day.
 
 ## What is in the site
 
 | Page | What it is |
 |---|---|
-| Plan | The 14 days, with a "continue" button that goes to your next day |
+| Plan | The 19 thirty-minute days, with a "continue" button to your next day, and the 14 full lessons |
 | Visual lab | 23 animated lessons: step through an algorithm next to its Python |
 | Predicted problems | 12 Google-style problems with hints, tested solutions and follow-ups |
 | The interview | How the rounds run, the 45-minute clock, scoring, a scripted mock, a readiness test |
@@ -30,7 +30,7 @@ pip install markdown2
 python build.py        # needs node for the lab; writes docs/
 ```
 
-- `plan.py`: the lessons, the problems with hints, which day they fall on, the daily extra 30 minutes (`ADDON`) and the rehearsal days.
+- `plan.py`: the 14 full lessons with their problems and hints, and the 30-minute daily track (`TRACK`).
 - `templates/*.py`: the Python patterns. Each file ends with checks, and the build runs them.
 - `data/topics.json`: topics, do and do not, and video links.
 - `content/*.md`: the reference pages.

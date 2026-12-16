@@ -128,3 +128,6 @@ input:not([type=checkbox]),select,textarea{font:16px var(--sans);padding:9px 10p
 .addon{background:var(--panel);border-radius:12px;padding:12px 16px}
 .iday{border:2px solid var(--accent);border-radius:14px;padding:4px 20px 12px;margin-top:28px}
 .iday li{margin:.35em 0}
+.more{margin-top:18px;padding:12px 16px;border:1px dashed var(--line);border-radius:12px}
+.close{margin-top:24px;color:var(--muted)}
+#lessons h3{font-size:17px;color:var(--muted)}

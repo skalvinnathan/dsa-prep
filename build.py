@@ -63,12 +63,6 @@ def day_file(n):
     return "day-%02d.html" % n
 
 
-def budget(d):
-    if d.get("hours"):
-        return d["hours"]
-    return ("about 4 to 5 hours" if d["kind"] == "long" else "about 2 hours") + " + 30 min extra"
-
-
 def lc(slug):
     return "https://leetcode.com/problems/%s/" % slug
 
@@ -141,12 +135,18 @@ def build_md_page(fname, src_name, cur, sub=None, desc=""):
     page(fname, title, subnav + '<article class="md" data-page="%s">%s</article>' % (fname.split(".")[0], md(text)), cur=cur, desc=desc)
 
 
-# ---------- day pages
-def build_day(d, pp_titles):
+# ---------- full lessons (the 14 long lessons, no dates)
+def lesson_file(n):
+    return "lesson-%02d.html" % n
+
+
+def lesson_budget(d):
+    return "full lesson: about 4 to 5 hours" if d["kind"] == "long" else "full lesson: about 2 hours"
+
+
+def build_lesson(d, pp_titles):
     n = d["n"]
-    date = day_date(n)
     steps = []
-    # 1 watch
     w = []
     for tid in d["topics"]:
         t = TOPICS[tid]
@@ -159,32 +159,21 @@ def build_day(d, pp_titles):
         w.append('<div class="topicv"><h3>%s</h3><ul class="vids">%s</ul>%s</div>' % (E(t["title"]), video_li(vids[0], True), more))
     if w:
         steps.append(("Watch", "One video per topic. Watch at 1.25x or 1.5x speed. A second video only if the first did not click.", "".join(w)))
-    # 2 see it move
     if d["lab"]:
         links = "".join('<a class="btn2" href="lab/#%s">&#9654; %s</a>' % (i, E(LAB_NAMES[i])) for i in d["lab"])
         steps.append(("See it move", "Open each animated lesson, press Play, then change the input and run it again. Watch which Python line is lit.", '<div class="labs">%s</div>' % links))
-    # 3 understand
-    u = []
-    for name, idea in ([] if d.get("rehearsal") else d["ideas"]):
-        u.append("<h3>%s</h3><p>%s</p>" % (E(name), inline(idea)))
-    rules = []
+    u = ["<h3>%s</h3><p>%s</p>" % (E(name), inline(idea)) for name, idea in d["ideas"]]
     for tid in d["topics"]:
         t = TOPICS[tid]
         if not (t["do"] or t["dont"]):
             continue
-        rules.append('<div class="rule"><h4>%s</h4><p class="what">%s</p><div class="dd"><div class="do"><b>Do</b><ul>%s</ul></div><div class="dont"><b>Do not</b><ul>%s</ul></div></div>%s</div>' % (
+        u.append('<div class="rule"><h4>%s</h4><p class="what">%s</p><div class="dd"><div class="do"><b>Do</b><ul>%s</ul></div><div class="dont"><b>Do not</b><ul>%s</ul></div></div>%s</div>' % (
             E(t["title"]), inline(t["what"]), "".join("<li>%s</li>" % inline(x) for x in t["do"]), "".join("<li>%s</li>" % inline(x) for x in t["dont"]),
             '<p class="cost"><b>Cost:</b> %s</p>' % inline(t["cost"]) if t["cost"] else ""))
-    u.append("".join(rules))
-    if d.get("rehearsal"):
-        steps.append(("Why today", "", "<p>%s</p>" % inline(d["ideas"][0][1])))
-    else:
-        steps.append(("Understand", "Read this once, slowly.", "".join(u)))
-    # 4 pattern code
+    steps.append(("Understand", "Read this once, slowly.", "".join(u)))
     if d["templates"]:
-        steps.append(("Type the pattern", "Type this code yourself in a plain editor (no paste, no autocomplete), run it, and change the inputs. These few functions are the patterns behind today's problems.",
+        steps.append(("Type the pattern", "Type this code yourself in a plain editor (no paste, no autocomplete), run it, and change the inputs. These few functions are the patterns behind the problems.",
                       "".join(template_html(t) for t in d["templates"])))
-    # 5 solve
     s = []
     if d["problems"]:
         s.append('<ul class="probs">%s%s</ul>' % ("".join(problem_li(n, p) for p in d["problems"]), "".join(problem_li(n, p, True) for p in d["more"])))
@@ -194,89 +183,114 @@ def build_day(d, pp_titles):
             "".join('<li class="prob"><label><input type="checkbox" data-key="pp-%s"><span><a href="problems.html#%s">%s. %s</a></span></label></li>' % (x, x.lower(), x, E(pp_titles[x])) for x in d["predicted"])))
     if d["mock"]:
         pool = "".join('<li><a href="%s" target="_blank" rel="noopener">%d. %s</a></li>' % (lc(sl), num, E(t)) for num, t, sl in plan.MOCK_POOL)
-        s.append('<h3>Timed mock %d</h3><p>Pick one problem below that you have never seen. 45-minute timer. Talk aloud and record yourself on your phone. Google Doc, no AI, no running the code until you have tested it by hand. '
-                 'Then score yourself with <a href="scoring.html">the scoring page</a>.</p><details><summary>Mock problems (do not read ahead)</summary><ol class="pool">%s</ol></details>'
-                 '<label class="done"><input type="checkbox" data-key="mock-%d"> Mock %d done</label>' % (d["mock"], pool, d["mock"], d["mock"]))
+        s.append('<h3>Timed mock</h3><p>Pick one problem below that you have never seen. 45-minute timer. Talk aloud and record yourself on your phone. Google Doc, no AI, no running the code until you have tested it by hand. '
+                 'Then score yourself with <a href="scoring.html">the scoring page</a>.</p><details><summary>Mock problems (do not read ahead)</summary><ol class="pool">%s</ol></details>' % pool)
     if s:
         steps.append(("Solve", "In your Google Doc, aloud, with the six steps: clarify, example, brute force and cost, better idea and cost, code, test by hand. "
                       "45 minutes at most per problem. No AI and no autocomplete.", "".join(s)))
-    # extra 30 minutes (add-on)
-    add = plan.ADDON.get(n, [])
-    if add:
-        items = []
-        for a in add:
-            if isinstance(a, tuple):
-                items.append('<ul class="probs">%s</ul>' % problem_li(n, a))
-            else:
-                items.append('<p class="addon">%s</p>' % inline(a))
-        steps.append(("Extra 30 minutes", "On top of the plan above. Do it the same day, or first thing next morning if the evening ran out.", "".join(items) +
-                      '<label class="done"><input type="checkbox" data-key="addon-%d"> Extra 30 minutes done</label>' % n))
-    # close
-    close = [] if d.get("rehearsal") else ['<li>Write every problem you could not solve cleanly in the <a href="log.html">mistake log</a>, with the rule you learned in one sentence.</li>',
-             '<li>Re-solve from a blank page one problem you failed yesterday and one from three days ago.</li>',
-             '<li>Explain one of today\'s solutions aloud in under 2 minutes, with its time and space cost.</li>']
+    close = ['<li>Write every problem you could not solve cleanly in the <a href="log.html">mistake log</a>, with the rule you learned in one sentence.</li>',
+             '<li>Explain one of the solutions aloud in under 2 minutes, with its time and space cost.</li>']
     close += ["<li>%s</li>" % inline(x) for x in d["extra"]]
-    if d.get("rehearsal"):
-        steps.insert(len(steps) - (1 if add else 0), ("Today's plan", "", "<ul>%s</ul>" % "".join(close)))
-    else:
-        steps.append(("Close the day", "", "<ul>%s</ul>" % "".join(close)))
-    body = ['<p class="crumb"><a href="index.html">Plan</a> / Day %d of %d</p>' % (n, len(plan.DAYS)),
-            '<h1>Day %d: %s</h1>' % (n, E(d["title"])),
-            '<p class="daymeta"><span>%s</span><span>%s</span><span>%s</span></p>' % (date.strftime("%a %-d %b"), "Day off: long session" if d["kind"] == "long" else "Working day: short session", budget(d)),
-            '<p class="goal"><b>After today you can:</b> %s</p>' % inline(d["goal"])]
+    steps.append(("Close", "", "<ul>%s</ul>" % "".join(close)))
+    body = ['<p class="crumb"><a href="index.html">Plan</a> / <a href="index.html#lessons">Full lessons</a> / Lesson %d of %d</p>' % (n, len(plan.DAYS)),
+            '<h1>Lesson %d: %s</h1>' % (n, E(d["title"])),
+            '<p class="daymeta"><span>%s</span><span>Open it on a day you have more than 30 minutes</span></p>' % lesson_budget(d),
+            '<p class="goal"><b>After this lesson you can:</b> %s</p>' % inline(d["goal"])]
     for i, (name, how, inner) in enumerate(steps, 1):
         body.append('<section class="step"><h2><span class="num">%d</span>%s</h2>%s%s</section>' % (i, E(name), '<p class="how">%s</p>' % how if how else "", inner))
+    prev = '<a href="%s">&larr; Lesson %d</a>' % (lesson_file(n - 1), n - 1) if n > 1 else "<span></span>"
+    nxt = '<a href="%s">Lesson %d &rarr;</a>' % (lesson_file(n + 1), n + 1) if n < len(plan.DAYS) else '<a href="index.html">Back to the plan</a>'
+    body.append('<div class="finish"><button type="button" class="btn" id="daydone" data-day="L%d" data-label="Lesson %d">Mark Lesson %d as done</button><div class="pn">%s%s</div></div>' % (n, n, n, prev, nxt))
+    page(lesson_file(n), "Lesson %d: %s" % (n, d["title"]), '<article class="day">%s</article>' % "".join(body), cur="index.html", desc=d["goal"])
+
+
+# ---------- the 30-minute track
+PROBS = {p[0]: p for d in plan.DAYS for p in d["problems"] + d["more"]}
+
+
+def shortest(tid):
+    vids = sorted(TOPICS[tid]["videos"], key=lambda v: v.get("minutes", 99))
+    return vids[0] if vids else None
+
+
+def track_watch_minutes(t):
+    return sum(shortest(x).get("minutes", 0) for x in t["watch"])
+
+
+def build_track(t, pp_titles):
+    n = t["n"]
+    steps = []
+    wm = track_watch_minutes(t)
+    if t["watch"]:
+        vids = [shortest(x) for x in t["watch"]]
+        steps.append(("Watch (%d min)" % wm, "At normal speed. If you are short of time, 1.5x.", '<ul class="vids">%s</ul>' % "".join(video_li(v, True) for v in vids)))
+    do = []
+    for task in t.get("tasks", []):
+        do.append('<p class="addon">%s</p>' % inline(task))
+    if t["problems"]:
+        do.append('<ul class="probs">%s</ul>' % "".join(problem_li(n, PROBS[x]) for x in t["problems"]))
+    for x in t.get("predicted", []) + t.get("predicted_read", []):
+        do.append('<ul class="probs"><li class="prob"><label><input type="checkbox" data-key="pp-%s"><span><a href="problems.html#%s">%s. %s</a></span></label></li></ul>' % (x, x.lower(), x, E(pp_titles[x])))
+    if t.get("mock_problem"):
+        num, title, slug = t["mock_problem"]
+        do.append('<details><summary>The mock problem (open only at 3:15 PM)</summary><ul class="probs"><li class="prob"><a href="%s" target="_blank" rel="noopener">%d. %s</a></li></ul></details>' % (lc(slug), num, E(title)))
+    if t.get("template"):
+        do.append('<details><summary>Pattern code for today (open if you are stuck, then type it yourself)</summary>%s</details>' % template_html(t["template"]))
+    do_min = 30 - wm
+    how = "In a Google Doc, aloud: clarify, example, brute force and its cost, better idea and its cost, code, test by hand. No AI, no autocomplete." if t["problems"] else ""
+    steps.append(("Do (%d min)" % do_min if t["watch"] else "Do (30 min)", how, "".join(do)))
+    more = ""
+    if t.get("lesson"):
+        more = '<p class="more">More time today? Open <a href="%s">Lesson %d: %s</a> for the full version: the animated lab, do and do not, and more problems.</p>' % (
+            lesson_file(t["lesson"]), t["lesson"], E(plan.DAYS[t["lesson"] - 1]["title"]))
+    date = day_date(n)
+    body = ['<p class="crumb"><a href="index.html">Plan</a> / Day %d of %d</p>' % (n, len(plan.TRACK)),
+            '<h1>Day %d: %s</h1>' % (n, E(t["title"])),
+            '<p class="daymeta"><span>%s</span><span>30 minutes</span></p>' % date.strftime("%a %-d %b"),
+            '<p class="goal"><b>After today you can:</b> %s</p>' % inline(t["goal"])]
+    for i, (name, how, inner) in enumerate(steps, 1):
+        body.append('<section class="step"><h2><span class="num">%d</span>%s</h2>%s%s</section>' % (i, E(name), '<p class="how">%s</p>' % how if how else "", inner))
+    body.append('<p class="close">Stuck or wrong? One line in the <a href="log.html">mistake log</a>.</p>' + more)
     prev = '<a href="%s">&larr; Day %d</a>' % (day_file(n - 1), n - 1) if n > 1 else "<span></span>"
-    nxt = '<a href="%s">Day %d &rarr;</a>' % (day_file(n + 1), n + 1) if n < len(plan.DAYS) else '<a href="index.html#interview">Interview day &rarr;</a>'
-    body.append('<div class="finish"><button type="button" class="btn" id="daydone" data-day="%d">Mark Day %d as done</button><div class="pn">%s%s</div></div>' % (n, n, prev, nxt))
-    page(day_file(n), "Day %d: %s" % (n, d["title"]), '<article class="day" data-day="%d">%s</article>' % (n, "".join(body)), cur="index.html", desc=d["goal"])
+    nxt = '<a href="%s">Day %d &rarr;</a>' % (day_file(n + 1), n + 1) if n < len(plan.TRACK) else '<a href="index.html#interview">Interview day &rarr;</a>'
+    body.append('<div class="finish"><button type="button" class="btn" id="daydone" data-day="%d" data-label="Day %d">Mark Day %d as done</button><div class="pn">%s%s</div></div>' % (n, n, n, prev, nxt))
+    page(day_file(n), "Day %d: %s" % (n, t["title"]), '<article class="day">%s</article>' % "".join(body), cur="index.html", desc=t["goal"])
 
 
 def build_home():
-    days = {d["n"]: d for d in plan.DAYS}
-    weeks = []
+    rows = []
+    for t in plan.TRACK:
+        kind = "Googleyness" if t["title"].startswith("Googleyness") else ("%d problem%s" % (len(t["problems"]), "" if len(t["problems"]) == 1 else "s") if t["problems"] else "practice")
+        rows.append('<li><a class="dayrow" href="%s" data-day="%d"><span class="tick" aria-hidden="true"></span><span class="dn">Day %d</span>'
+                    '<span class="dt"><b>%s</b><span>%s &middot; 30 min &middot; %s</span></span></a></li>' % (
+                        day_file(t["n"]), t["n"], t["n"], E(t["title"]), day_date(t["n"]).strftime("%a %-d %b"), kind))
+    lessons = []
     for name, about, rng in plan.WEEKS:
-        items = []
-        for n in rng:
-            d = days[n]
-            items.append('<li><a class="dayrow" href="%s" data-day="%d"><span class="tick" aria-hidden="true"></span><span class="dn">Day %d</span>'
-                         '<span class="dt"><b>%s</b><span>%s &middot; %s%s%s</span></span></a></li>' % (
-                             day_file(n), n, n, E(d["title"]), day_date(n).strftime("%a %-d %b"), budget(d),
-                             (" &middot; %d problem%s" % (len(d["problems"]) + len(d["predicted"]), "" if len(d["problems"]) + len(d["predicted"]) == 1 else "s")) if (d["problems"] or d["predicted"]) else "",
-                             " &middot; mock" if d["mock"] else ""))
-        weeks.append('<section class="week"><h2>%s</h2><p class="muted">%s</p><ol class="days">%s</ol></section>' % (E(name), E(about), "".join(items)))
-    total = sum(len(d["problems"]) + len(d["predicted"]) for d in plan.DAYS)
-    first = plan.DAYS[0]
+        items = "".join('<li><a class="dayrow lessonrow" href="%s" data-day="L%d"><span class="tick" aria-hidden="true"></span><span class="dn">L%d</span><span class="dt"><b>%s</b><span>%s</span></span></a></li>' % (
+            lesson_file(n), n, n, E(plan.DAYS[n - 1]["title"]), lesson_budget(plan.DAYS[n - 1])) for n in rng)
+        lessons.append('<h3>%s</h3><ol class="days">%s</ol>' % (E(name), items))
+    iv = datetime.date(*plan.INTERVIEW)
     body = '''
 <section class="hero">
-<p class="eyebrow">Python &middot; for a working engineer &middot; aimed at the Google L4 coding rounds</p>
-<h1>Data structures and algorithms, from zero to interview-ready in 14 days</h1>
-<p class="countdown">Starts %s &middot; 14 learning days, 5 rehearsal days &middot; <a href="#interview">Round 1 on %s</a></p>
-<p class="lead">You have never studied DSA and you have a job. This is one page a day. Each page tells you what to watch, shows the idea moving, explains it in plain words, gives you the Python pattern, and names the problems to solve. You never have to decide what to open next.</p>
+<p class="eyebrow">Python &middot; 30 minutes a day &middot; aimed at the Google L4 coding rounds</p>
+<h1>Data structures and algorithms in 30 minutes a day</h1>
+<p class="countdown">%d days, %s to %s &middot; <a href="#interview">Round 1 on %s</a></p>
+<p class="lead">One short page a day: a video of a few minutes, then one or two problems or a Googleyness answer. Press the button; it always opens your next day.</p>
 <div class="cta"><a class="btn big" id="continue" href="%s">Start Day 1: %s</a><span id="prog" class="muted">0 of %d days done</span></div>
 <div class="pbar"><span id="pbar"></span></div>
 </section>
 <section class="how">
-<h2>How each day works</h2>
-<ol class="flow">
-<li><b>Watch</b><span>One short video per topic.</span></li>
-<li><b>See it move</b><span>The animated lesson in the visual lab.</span></li>
-<li><b>Understand</b><span>The idea, what to do and what not to do.</span></li>
-<li><b>Type the pattern</b><span>Tested Python you type yourself.</span></li>
-<li><b>Solve</b><span>Named problems, with a hint if you are stuck.</span></li>
-<li><b>Close the day</b><span>Log mistakes, re-solve old ones, tick the day.</span></li>
-</ol>
 <div class="facts">
-<div><b>Working days</b><span>About 2 hours. Watch on the way to work or at lunch; solve in the evening.</span></div>
-<div><b>Days off</b><span>About 4 to 5 hours, in two sittings.</span></div>
-<div><b>Extra 30 minutes</b><span>Every day ends with one more problem or a Googleyness answer, on top of the plan.</span></div>
+<div><b>Watch</b><span>The shortest good video on the topic, usually 3 to 10 minutes.</span></div>
+<div><b>Do</b><span>The rest of the 30 minutes: solve aloud in a Google Doc, with a hint if stuck.</span></div>
+<div><b>More time?</b><span>Each day links to its full lesson: the animated lab, do and do not, more problems.</span></div>
 <div><b>Three rules</b><span>No AI and no autocomplete. Solve in a Google Doc. Test by hand before you run.</span></div>
 </div>
 </section>
-%s
+<section class="week"><h2>Your %d days</h2><ol class="days">%s</ol></section>
 <section class="honest">
-<h2>What 14 days does and does not do</h2>
-<p>The path covers every core pattern once: %d problems, including Google-style ones with follow-ups, and 4 timed mocks, plus 9 extra problems in the daily 30 minutes. People who pass usually report months of practice, so two weeks makes you able, not fast. Day 14 is a readiness test with clear bars; Days 15 to 19 are mocks, a dress rehearsal and repairs aimed at whatever it shows.</p>
+<h2>What 30 minutes a day can and cannot do</h2>
+<p>About 9 hours in total. That covers the most-reported Round 1 types once, at an easy level: hashing, sliding window, stack, binary search, trees, heaps, grid BFS, intervals, design-a-class and binary search on the answer, plus four Googleyness sessions and one timed mock. It skips linked lists, Dijkstra, union-find, tries and DP. It does not build speed under pressure, which most people who pass get from many weeks of practice. Any extra time you find goes to the full lessons below.</p>
 </section>
 <section class="iday" id="interview">
 <h2>Interview day: %s</h2>
@@ -288,8 +302,13 @@ def build_home():
 <li>Round 2 (two more coding interviews) comes later. Predicted problems R2-1 to R2-6 are for the gap.</li>
 </ul>
 </section>
+<section class="week" id="lessons">
+<h2>Full lessons (for days with more time)</h2>
+<p class="muted">The complete 14-lesson course, about 2 hours each on a working day or 4 to 5 hours on a day off. Same topics as the daily pages, in full.</p>
+%s
+</section>
 <section class="ref">
-<h2>Reference (open when a day sends you there)</h2>
+<h2>Reference</h2>
 <ul class="cards">
 <li><a href="interview.html"><b>The interview</b><span>How the rounds run, the 45-minute clock, how you are scored, a scripted mock, the readiness test.</span></a></li>
 <li><a href="problems.html"><b>12 predicted problems</b><span>Google-style prompts with hints, tested Python and follow-ups.</span></a></li>
@@ -299,14 +318,14 @@ def build_home():
 <li><a href="python.html"><b>Python cheat sheet</b><span>The small part of Python that coding rounds need.</span></a></li>
 <li><a href="log.html"><b>Mistake log</b><span>Your misses and re-solve ticks, and moving progress to another device.</span></a></li>
 </ul>
-</section>''' % (day_date(1).strftime("%a %-d %b"), datetime.date(*plan.INTERVIEW).strftime("%a %-d %b"),
-       day_file(1), E(first["title"]), len(plan.DAYS), "".join(weeks), total, datetime.date(*plan.INTERVIEW).strftime("%a %-d %b %Y"))
-    page("index.html", "14-day plan", body, desc="A 14-day, one-page-a-day path from zero to interview-ready in data structures and algorithms, in Python.")
+</section>''' % (len(plan.TRACK), day_date(1).strftime("%a %-d %b"), day_date(len(plan.TRACK)).strftime("%a %-d %b"), iv.strftime("%a %-d %b"),
+       day_file(1), E(plan.TRACK[0]["title"]), len(plan.TRACK), len(plan.TRACK), "".join(rows), iv.strftime("%a %-d %b %Y"), "".join(lessons))
+    page("index.html", "30 minutes a day", body, desc="Learn data structures and algorithms in Python in 30 minutes a day, aimed at the Google L4 coding rounds.")
 
 
 def build_topics():
     out = ['<h1>All topics and videos</h1><p class="lead">The complete map: every topic with what it is, what to do and not do, its cost, practice problems and videos. '
-           'The 14-day plan uses Phases 0 to 2. Phase 3 is for after the interviews.</p>']
+           'The lessons use Phases 0 to 2. Phase 3 is for after the interviews.</p>']
     toc = []
     for i, ph in enumerate(DATA["phases"]):
         toc.append('<li><a href="#phase-%d">%s</a></li>' % (i, E(ph["name"].split(" (")[0])))
@@ -366,7 +385,9 @@ def main():
         shutil.copy(os.path.join(ROOT, "assets", f), os.path.join(OUT, "assets", f))
     pp_titles = build_problems()
     for d in plan.DAYS:
-        build_day(d, pp_titles)
+        build_lesson(d, pp_titles)
+    for t in plan.TRACK:
+        build_track(t, pp_titles)
     build_home()
     build_topics()
     build_log()

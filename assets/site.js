@@ -24,14 +24,15 @@
   // a day page
   var btn = $('#daydone');
   if (btn) {
-    var n = btn.dataset.day;
-    var paint = function () { var d = !!state.days[n]; btn.textContent = d ? 'Day ' + n + ' is done. Tap to undo' : 'Mark Day ' + n + ' as done'; btn.classList.toggle('isdone', d); };
+    var n = btn.dataset.day, label = btn.dataset.label || ('Day ' + n);
+    var paint = function () { var d = !!state.days[n]; btn.textContent = d ? label + ' is done. Tap to undo' : 'Mark ' + label + ' as done'; btn.classList.toggle('isdone', d); };
     btn.addEventListener('click', function () { if (state.days[n]) delete state.days[n]; else state.days[n] = 1; save(); paint(); });
     paint();
   }
 
   // the plan page
-  var rows = $$('.dayrow');
+  $$('.lessonrow').forEach(function (r) { if (state.days[r.dataset.day]) r.classList.add('isdone'); });
+  var rows = $$('.dayrow:not(.lessonrow)');
   if (rows.length) {
     var next = null, done = 0;
     rows.forEach(function (r) { if (state.days[r.dataset.day]) { r.classList.add('isdone'); done++; } else if (!next) next = r; });
@@ -41,7 +42,7 @@
       var title = $('.dt b', next).textContent;
       cta.href = next.getAttribute('href');
       cta.textContent = (done ? 'Continue with Day ' : 'Start Day ') + next.dataset.day + ': ' + title;
-    } else { cta.textContent = 'All days done. Take the readiness test'; cta.href = 'readiness.html'; }
+    } else { cta.textContent = 'All days done. Read the interview-day notes'; cta.href = '#interview'; }
     $('#prog').textContent = done + ' of ' + rows.length + ' days done';
     $('#pbar').style.width = (100 * done / rows.length) + '%';
   }
