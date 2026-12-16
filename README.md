@@ -4,6 +4,8 @@
 
 A one-page-a-day path to learn data structures and algorithms in Python, written for a working engineer who has never studied DSA and is aiming at Google-style coding rounds.
 
+14 learning days (Thu 17 Dec to Wed 30 Dec 2026), then 5 rehearsal days up to the interview on Tue 5 Jan 2027. Every day also has an extra 30 minutes: one more problem or a Googleyness answer.
+
 Each day page has six steps: watch one video per topic, see the idea move in the visual lab, read the idea with do and do not, type the tested Python pattern, solve the named problems (with hints), and close the day.
 
 ## What is in the site
@@ -28,7 +30,7 @@ pip install markdown2
 python build.py        # needs node for the lab; writes docs/
 ```
 
-- `plan.py`: the lessons, the problems with hints, and which day they fall on.
+- `plan.py`: the lessons, the problems with hints, which day they fall on, the daily extra 30 minutes (`ADDON`) and the rehearsal days.
 - `templates/*.py`: the Python patterns. Each file ends with checks, and the build runs them.
 - `data/topics.json`: topics, do and do not, and video links.
 - `content/*.md`: the reference pages.

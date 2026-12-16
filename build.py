@@ -64,7 +64,9 @@ def day_file(n):
 
 
 def budget(d):
-    return "about 4 to 5 hours" if d["kind"] == "long" else "about 2 hours"
+    if d.get("hours"):
+        return d["hours"]
+    return ("about 4 to 5 hours" if d["kind"] == "long" else "about 2 hours") + " + 30 min extra"
 
 
 def lc(slug):
@@ -163,7 +165,7 @@ def build_day(d, pp_titles):
         steps.append(("See it move", "Open each animated lesson, press Play, then change the input and run it again. Watch which Python line is lit.", '<div class="labs">%s</div>' % links))
     # 3 understand
     u = []
-    for name, idea in d["ideas"]:
+    for name, idea in ([] if d.get("rehearsal") else d["ideas"]):
         u.append("<h3>%s</h3><p>%s</p>" % (E(name), inline(idea)))
     rules = []
     for tid in d["topics"]:
@@ -174,7 +176,10 @@ def build_day(d, pp_titles):
             E(t["title"]), inline(t["what"]), "".join("<li>%s</li>" % inline(x) for x in t["do"]), "".join("<li>%s</li>" % inline(x) for x in t["dont"]),
             '<p class="cost"><b>Cost:</b> %s</p>' % inline(t["cost"]) if t["cost"] else ""))
     u.append("".join(rules))
-    steps.append(("Understand", "Read this once, slowly.", "".join(u)))
+    if d.get("rehearsal"):
+        steps.append(("Why today", "", "<p>%s</p>" % inline(d["ideas"][0][1])))
+    else:
+        steps.append(("Understand", "Read this once, slowly.", "".join(u)))
     # 4 pattern code
     if d["templates"]:
         steps.append(("Type the pattern", "Type this code yourself in a plain editor (no paste, no autocomplete), run it, and change the inputs. These few functions are the patterns behind today's problems.",
@@ -195,12 +200,26 @@ def build_day(d, pp_titles):
     if s:
         steps.append(("Solve", "In your Google Doc, aloud, with the six steps: clarify, example, brute force and cost, better idea and cost, code, test by hand. "
                       "45 minutes at most per problem. No AI and no autocomplete.", "".join(s)))
-    # 6 close
-    close = ['<li>Write every problem you could not solve cleanly in the <a href="log.html">mistake log</a>, with the rule you learned in one sentence.</li>',
+    # extra 30 minutes (add-on)
+    add = plan.ADDON.get(n, [])
+    if add:
+        items = []
+        for a in add:
+            if isinstance(a, tuple):
+                items.append('<ul class="probs">%s</ul>' % problem_li(n, a))
+            else:
+                items.append('<p class="addon">%s</p>' % inline(a))
+        steps.append(("Extra 30 minutes", "On top of the plan above. Do it the same day, or first thing next morning if the evening ran out.", "".join(items) +
+                      '<label class="done"><input type="checkbox" data-key="addon-%d"> Extra 30 minutes done</label>' % n))
+    # close
+    close = [] if d.get("rehearsal") else ['<li>Write every problem you could not solve cleanly in the <a href="log.html">mistake log</a>, with the rule you learned in one sentence.</li>',
              '<li>Re-solve from a blank page one problem you failed yesterday and one from three days ago.</li>',
              '<li>Explain one of today\'s solutions aloud in under 2 minutes, with its time and space cost.</li>']
     close += ["<li>%s</li>" % inline(x) for x in d["extra"]]
-    steps.append(("Close the day", "", "<ul>%s</ul>" % "".join(close)))
+    if d.get("rehearsal"):
+        steps.insert(len(steps) - (1 if add else 0), ("Today's plan", "", "<ul>%s</ul>" % "".join(close)))
+    else:
+        steps.append(("Close the day", "", "<ul>%s</ul>" % "".join(close)))
     body = ['<p class="crumb"><a href="index.html">Plan</a> / Day %d of %d</p>' % (n, len(plan.DAYS)),
             '<h1>Day %d: %s</h1>' % (n, E(d["title"])),
             '<p class="daymeta"><span>%s</span><span>%s</span><span>%s</span></p>' % (date.strftime("%a %-d %b"), "Day off: long session" if d["kind"] == "long" else "Working day: short session", budget(d)),
@@ -208,7 +227,7 @@ def build_day(d, pp_titles):
     for i, (name, how, inner) in enumerate(steps, 1):
         body.append('<section class="step"><h2><span class="num">%d</span>%s</h2>%s%s</section>' % (i, E(name), '<p class="how">%s</p>' % how if how else "", inner))
     prev = '<a href="%s">&larr; Day %d</a>' % (day_file(n - 1), n - 1) if n > 1 else "<span></span>"
-    nxt = '<a href="%s">Day %d &rarr;</a>' % (day_file(n + 1), n + 1) if n < len(plan.DAYS) else '<a href="index.html">Back to the plan</a>'
+    nxt = '<a href="%s">Day %d &rarr;</a>' % (day_file(n + 1), n + 1) if n < len(plan.DAYS) else '<a href="index.html#interview">Interview day &rarr;</a>'
     body.append('<div class="finish"><button type="button" class="btn" id="daydone" data-day="%d">Mark Day %d as done</button><div class="pn">%s%s</div></div>' % (n, n, prev, nxt))
     page(day_file(n), "Day %d: %s" % (n, d["title"]), '<article class="day" data-day="%d">%s</article>' % (n, "".join(body)), cur="index.html", desc=d["goal"])
 
@@ -221,9 +240,10 @@ def build_home():
         for n in rng:
             d = days[n]
             items.append('<li><a class="dayrow" href="%s" data-day="%d"><span class="tick" aria-hidden="true"></span><span class="dn">Day %d</span>'
-                         '<span class="dt"><b>%s</b><span>%s &middot; %s &middot; %d problems%s</span></span></a></li>' % (
+                         '<span class="dt"><b>%s</b><span>%s &middot; %s%s%s</span></span></a></li>' % (
                              day_file(n), n, n, E(d["title"]), day_date(n).strftime("%a %-d %b"), budget(d),
-                             len(d["problems"]) + len(d["predicted"]), " + mock" if d["mock"] else ""))
+                             (" &middot; %d problem%s" % (len(d["problems"]) + len(d["predicted"]), "" if len(d["problems"]) + len(d["predicted"]) == 1 else "s")) if (d["problems"] or d["predicted"]) else "",
+                             " &middot; mock" if d["mock"] else ""))
         weeks.append('<section class="week"><h2>%s</h2><p class="muted">%s</p><ol class="days">%s</ol></section>' % (E(name), E(about), "".join(items)))
     total = sum(len(d["problems"]) + len(d["predicted"]) for d in plan.DAYS)
     first = plan.DAYS[0]
@@ -231,6 +251,7 @@ def build_home():
 <section class="hero">
 <p class="eyebrow">Python &middot; for a working engineer &middot; aimed at the Google L4 coding rounds</p>
 <h1>Data structures and algorithms, from zero to interview-ready in 14 days</h1>
+<p class="countdown">Starts %s &middot; 14 learning days, 5 rehearsal days &middot; <a href="#interview">Round 1 on %s</a></p>
 <p class="lead">You have never studied DSA and you have a job. This is one page a day. Each page tells you what to watch, shows the idea moving, explains it in plain words, gives you the Python pattern, and names the problems to solve. You never have to decide what to open next.</p>
 <div class="cta"><a class="btn big" id="continue" href="%s">Start Day 1: %s</a><span id="prog" class="muted">0 of %d days done</span></div>
 <div class="pbar"><span id="pbar"></span></div>
@@ -248,14 +269,24 @@ def build_home():
 <div class="facts">
 <div><b>Working days</b><span>About 2 hours. Watch on the way to work or at lunch; solve in the evening.</span></div>
 <div><b>Days off</b><span>About 4 to 5 hours, in two sittings.</span></div>
-<div><b>Only 7 days?</b><span>Do two days per day. That needs 4 to 5 free hours every day.</span></div>
+<div><b>Extra 30 minutes</b><span>Every day ends with one more problem or a Googleyness answer, on top of the plan.</span></div>
 <div><b>Three rules</b><span>No AI and no autocomplete. Solve in a Google Doc. Test by hand before you run.</span></div>
 </div>
 </section>
 %s
 <section class="honest">
 <h2>What 14 days does and does not do</h2>
-<p>The path covers every core pattern once: %d problems, including Google-style ones with follow-ups, and 4 timed mocks. People who pass usually report months of practice, so two weeks makes you able, not fast. Day 14 is a readiness test with clear bars. If you miss it, keep doing one timed mock a day and test again a few days later.</p>
+<p>The path covers every core pattern once: %d problems, including Google-style ones with follow-ups, and 4 timed mocks, plus 9 extra problems in the daily 30 minutes. People who pass usually report months of practice, so two weeks makes you able, not fast. Day 14 is a readiness test with clear bars; Days 15 to 19 are mocks, a dress rehearsal and repairs aimed at whatever it shows.</p>
+</section>
+<section class="iday" id="interview">
+<h2>Interview day: %s</h2>
+<ul>
+<li><b>3:15 PM IST: coding</b>, 45 minutes, on Google Meet with a shared interview document.</li>
+<li><b>4:15 PM IST: second interview</b>, 45 minutes. Round 1 is one coding and one Googleyness and Leadership interview.</li>
+<li>Join no more than 5 minutes early. Laptop, headphones, a quiet room, other Google accounts logged out.</li>
+<li>Up to two extra Googlers may join to shadow. That is normal.</li>
+<li>Round 2 (two more coding interviews) comes later. Predicted problems R2-1 to R2-6 are for the gap.</li>
+</ul>
 </section>
 <section class="ref">
 <h2>Reference (open when a day sends you there)</h2>
@@ -268,7 +299,8 @@ def build_home():
 <li><a href="python.html"><b>Python cheat sheet</b><span>The small part of Python that coding rounds need.</span></a></li>
 <li><a href="log.html"><b>Mistake log</b><span>Your misses and re-solve ticks, and moving progress to another device.</span></a></li>
 </ul>
-</section>''' % (day_file(1), E(first["title"]), len(plan.DAYS), "".join(weeks), total)
+</section>''' % (day_date(1).strftime("%a %-d %b"), datetime.date(*plan.INTERVIEW).strftime("%a %-d %b"),
+       day_file(1), E(first["title"]), len(plan.DAYS), "".join(weeks), total, datetime.date(*plan.INTERVIEW).strftime("%a %-d %b %Y"))
     page("index.html", "14-day plan", body, desc="A 14-day, one-page-a-day path from zero to interview-ready in data structures and algorithms, in Python.")
 
 

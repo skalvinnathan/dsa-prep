@@ -5,7 +5,8 @@ Each problem: (LeetCode number, title, slug, level, hint).
 kind: "short" = a working day (about 90 minutes), "long" = a day off (about 4 hours).
 """
 
-START = (2026, 12, 10)   # Day 1 is a Thursday, so Days 3-4 and 10-11 fall on the weekends.
+START = (2026, 12, 17)   # Day 1 is Thu 17 Dec, so Days 3-4 and 10-11 fall on the weekends. Round 1 is Tue 5 Jan 2027.
+INTERVIEW = (2027, 1, 5)
 
 UNITS = [
     dict(n=1, kind="short", title="Python and Big-O",
@@ -201,7 +202,7 @@ UNITS = [
          idea="The readiness test is a list of bars, not a feeling. If you miss two or more coding bars, one more week of mocks is a smaller cost than failing and waiting out a cool-down.",
          problems=[], mock=6,
          extra=["Take the readiness test (top bar: The interview) and tick every bar honestly.",
-                "Passed: give your availability, with the first interview a few days out and later rounds at least a week after it.",
+                "Passed: Days 15 to 19 are rehearsal. Keep the routine; do not start new topics.",
                 "Not passed: repeat Days 19 and 20 for a week (one timed mock a day plus repairs), then test again."]),
 ]
 
@@ -298,12 +299,12 @@ DAYS = [
                     "Redo predicted problems R1-1 and R1-3 from blank, 30 minutes each including tests.",
                     "Write from memory, under 5 minutes each: BFS on a grid, binary search, a heap of size k."]),
     _compose(14, "short", "Readiness test",
-             "Decide honestly: book the interview, or keep doing one mock a day for a few more days.",
+             "Check honestly where you stand before the five rehearsal days.",
              [21], core=[], mock=4,
              extra=["Take the readiness test (The interview > Readiness test) and tick every bar honestly.",
-                    "Passed: give your availability, with the first interview a few days out and later rounds at least a week after it.",
-                    "Not passed: do one timed mock a day plus repairs, and test again after 4 or 5 days. That costs less than failing and waiting out a cool-down.",
-                    "Predicted problems not placed on a day (R1-2, R1-4, R2-4, R2-5, R2-6): do one a day from now until your interviews. The R2 ones are Round 2 style, so the gap between rounds is a good time for them."]),
+                    "Passed: Days 15 to 19 are rehearsal. Keep the routine; do not start new topics.",
+                    "Not passed: note which bars you missed. Days 15 to 19 are built for exactly that: mocks plus repairs.",
+                    "R1-2 and R1-4 come on Days 15 and 16. R2-4, R2-5 and R2-6 are Round 2 style: keep them for the gap after Round 1."]),
 ]
 
 # New mediums for timed mocks. Do not look at them before the mock.
@@ -320,7 +321,75 @@ MOCK_POOL = [
     (300, "Longest Increasing Subsequence", "longest-increasing-subsequence"),
 ]
 
+# ---- Add-on: an extra 30 minutes every day. The 14 days above are unchanged.
+P = lambda num, title, slug, level, hint: (num, title, slug, level, hint)
+ADDON = {
+    1: [P(383, "Ransom Note", "ransom-note", "Easy", "Count the letters of the magazine in a dict. For each letter of the note, take one away. If any count goes below zero, return False.")],
+    2: [P(11, "Container With Most Water", "container-with-most-water", "Medium", "One pointer at each end. Area = width x the shorter line. Move the pointer at the shorter line inward: moving the taller one can never help.")],
+    3: [P(74, "Search a 2D Matrix", "search-a-2d-matrix", "Medium", "Read the matrix as one sorted list of rows x cols numbers. Position i is row i // cols, column i % cols. Binary search that list.")],
+    4: [P(19, "Remove Nth Node From End of List", "remove-nth-node-from-end-of-list", "Medium", "Start both pointers at a dummy node. Move fast n + 1 steps, then move both until fast is None. Now slow.next is the node to remove.")],
+    5: ["Googleyness: read the Googleyness page once. Write your answers to G1 (a mistake) and G2 (a disagreement) in your private notes, from true stories. Say each aloud on a 90-second timer."],
+    6: [P(130, "Surrounded Regions", "surrounded-regions", "Medium", "An O touching the border can never be captured. BFS or DFS from every border O and mark it safe. Then flip every O that is not safe to X.")],
+    7: ["Googleyness: write and say aloud G3 (many teams) and G4 (unclear requirements). Then \"Tell me about yourself\" in 45 seconds."],
+    8: [P(452, "Minimum Number of Arrows to Burst Balloons", "minimum-number-of-arrows-to-burst-balloons", "Medium", "Sort by end. Shoot at the end of the first balloon. Every balloon that starts at or before that point bursts too. The next one that does not needs a new arrow.")],
+    9: ["Googleyness: write and say aloud G5 (a process you improved) and G6 (learning something fast)."],
+    10: [P(703, "Kth Largest Element in a Stream", "kth-largest-element-in-a-stream", "Easy", "A class that keeps a min-heap of size k. add pushes the number and pops if the heap holds more than k. The answer is heap[0]. This is design-a-class plus a heap, a common Google shape.")],
+    11: ["Googleyness: write and say aloud G7 (stepping up) and G8 (pressure). Then answer the four \"what would you do\" questions G9 to G12 aloud: facts first, who is affected, options, who decides."],
+    12: [P(1143, "Longest Common Subsequence", "longest-common-subsequence", "Medium", "dp[i][j] = answer for the first i letters of a and the first j letters of b. Same letter: 1 + dp[i-1][j-1]. Different: max(dp[i-1][j], dp[i][j-1]).")],
+    13: ["Googleyness mock, 30 minutes: a friend (or your phone recording) asks 4 questions picked at random from the Googleyness page, each followed by one \"why?\". Every answer under 2 minutes."],
+    14: ["\"Why Google?\" in 60 seconds, and two real questions you will ask the interviewer in the last minutes."],
+}
+
+# ---- Five rehearsal days before Round 1 (each also has its own extra 30 minutes).
+_PP_ALL = ["R1-1", "R1-2", "R1-3", "R1-4", "R1-5", "R1-6"]
+def _rehearsal(n, kind, title, goal, why, predicted=(), mock=None, extra=(), addon=()):
+    return dict(n=n, kind=kind, title=title, goal=goal, topics=[], lab=[], templates=[], ideas=[("Why today", why)],
+                problems=[], more=[], predicted=list(predicted), mock=mock, extra=list(extra), rehearsal=True), list(addon)
+
+for _d, _a in [
+    _rehearsal(15, "short", "Rehearsal: a fresh coding round",
+               "Solve a problem you have never seen, in 45 minutes, aloud.",
+               "From here on there are no new topics. Each day trains the thing the interview measures: the whole routine under a clock, with someone listening.",
+               predicted=["R1-2"], mock=5,
+               extra=["Score the mock with the scoring page and write the weakest of the six areas in your mistake log."],
+               addon=["Googleyness: say 3 stories aloud on a 90-second timer. Fix any that run long."]),
+    _rehearsal(16, "long", "Rehearsal: mock, design-a-class, repairs",
+               "Get faster at the most Google-flavoured problem type, and close old mistakes.",
+               "A design-a-class problem (R1-4) plus a mock and a full pass through your mistake log. A day off, so use two sittings.",
+               predicted=["R1-4"], mock=6,
+               extra=["Re-solve every problem in your mistake log that does not have all three ticks."],
+               addon=["Googleyness: a full 45-minute mock with a friend if you can (6 questions with probes). If not, record yourself."]),
+    _rehearsal(17, "long", "Dress rehearsal at the real time",
+               "Do Round 1 exactly as it will happen: coding at 3:15 PM, Googleyness at 4:15 PM.",
+               "Your brain gets used to the clock, the break between the two interviews and the tiredness. Sit where you will sit on the day, with the same laptop, headphones and a Google Doc.",
+               mock=7,
+               extra=["3:15 PM: timed mock 7, 45 minutes, aloud, in a Google Doc. If a friend can join on a video call and play the interviewer, even better.",
+                      "4:00 PM: a 15-minute break. Water, no phone scrolling.",
+                      "4:15 PM: 45 minutes of Googleyness questions, aloud, with a friend or recorded.",
+                      "Evening: watch 5 minutes of each recording. Write down 2 things to do differently."],
+               addon=["Read the interview page's 45-minute clock once more and say the six steps from memory."]),
+    _rehearsal(18, "long", "Repair day",
+               "Redo the Round 1 predicted problems from a blank page, fast and clean.",
+               "Speed comes from writing the same patterns again from nothing. Today is only re-solving, no new problems.",
+               extra=["Redo R1-1, R1-3, R1-5 and R1-6 from a blank page, 30 minutes each including your hand tests.",
+                      "Write from memory, under 5 minutes each: BFS on a grid, binary search, a heap of size k, a deque window."],
+               addon=["Googleyness: read only your one-line headline for each story. Nothing more."]),
+    _rehearsal(19, "short", "Light day before the interview",
+               "Arrive rested, with every piece of equipment tested.",
+               "The day before is for confidence and logistics, not learning. A tired brain loses more points than one missed topic.",
+               extra=["Write 3 templates from memory (BFS, heap, binary search). Stop there.",
+                      "Tech check: test your camera, microphone and headphones in Google Meet. Open both interview links and the interview document link from the email. Log out of other Google accounts in that browser.",
+                      "Charge the laptop. Set up a quiet room. Water on the desk. Phone on silent.",
+                      "Sleep early."],
+               addon=["Read the Stage 1 and Stage 2 notes on the \"Stage by stage\" page (The interview section)."]),
+]:
+    if _d["n"] == 19:
+        _d["hours"] = "about 1 hour, then rest"
+    DAYS.append(_d)
+    ADDON[_d["n"]] = _a
+
 WEEKS = [
     ("Week 1: the tools", "Python, hashing, two pointers, stack, binary search, lists, trees, heaps, BFS.", range(1, 8)),
     ("Week 2: the Google core, then mocks", "Intervals, design-a-class, Dijkstra, union-find, trie, DP. Then timed mocks and the readiness test.", range(8, 15)),
+    ("Final days: rehearse for Round 1", "No new topics. Mocks, a dress rehearsal at the real time, repairs, then a light day.", range(15, 20)),
 ]

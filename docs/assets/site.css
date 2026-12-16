@@ -124,3 +124,7 @@ input:not([type=checkbox]),select,textarea{font:16px var(--sans);padding:9px 10p
 @media (max-width:640px){body{font-size:16px}.top{padding:8px 12px;gap:10px}main{padding:16px 14px 48px}.toc ol{columns:1}.prob details{margin-left:0}}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
 [id]{scroll-margin-top:72px}
+.countdown{margin:.2em 0 0;font-weight:600;color:var(--muted)}
+.addon{background:var(--panel);border-radius:12px;padding:12px 16px}
+.iday{border:2px solid var(--accent);border-radius:14px;padding:4px 20px 12px;margin-top:28px}
+.iday li{margin:.35em 0}
