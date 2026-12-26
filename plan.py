@@ -5,7 +5,8 @@ Each problem: (LeetCode number, title, slug, level, hint).
 kind: "short" = a working day (about 90 minutes), "long" = a day off (about 4 hours).
 """
 
-START = (2026, 12, 17)   # Day 1 of the 30-minute track. Round 1 is Tue 5 Jan 2027.
+START = (2026, 12, 17)   # Original start of the 19-day course (now shown without dates). Round 1 is Tue 5 Jan 2027.
+SPRINT_START = (2026, 12, 26)   # Day 1 of the 10-day sprint.
 INTERVIEW = (2027, 1, 5)
 
 UNITS = [
@@ -411,3 +412,61 @@ TRACK = [
                 "Tech check: test camera, microphone and headphones in Google Meet. Open both interview links and the interview document link from the email. Log out of other Google accounts in that browser. Charge the laptop (10 minutes).",
                 "Read your story headlines once (10 minutes). Then stop and sleep early."]),
 ]
+
+
+# ---- The 10-day sprint to Round 1 (added 26 Dec): 30 minutes a day, Sat 26 Dec to Mon 4 Jan.
+SPRINT = [
+    dict(n=1, title="Big-O, hash tables and the six steps", watch=["big-o", "hashing"], lesson=1, template="d01",
+         goal="Say what O(n) means, solve Two Sum with a dict, and know the six steps of an interview.",
+         problems=[1],
+         tasks=["Before the problem: read the six steps on the interview page (2 minutes). Use them aloud on every problem from now on."]),
+    dict(n=2, title="BFS on a grid", watch=["graphs-bfs"], lesson=6, template="d10",
+         goal="Walk a grid with a queue and a seen set. The most reported Google topic.",
+         problems=[200]),
+    dict(n=3, title="BFS from many starts", watch=["multi-source-bfs"], lesson=7, template="d11",
+         goal="Put every start in the queue first, then run one BFS.",
+         problems=[994],
+         tasks=["The video solves this exact problem. Watch it, close it, then write the code yourself from a blank page."]),
+    dict(n=4, title="Googleyness: your stories", watch=[], lesson=None, template=None,
+         goal="Have 6 true stories ready, each with a one-line headline, and a 45-second introduction.",
+         problems=[],
+         tasks=["Read the rules at the top of the Googleyness page (5 minutes).",
+                "In your private notes, write a one-line headline for 6 true stories from your work: a mistake, a disagreement, leading without being the manager, a hard bug, unclear requirements, learning fast (15 minutes).",
+                "Say \"Tell me about yourself\" aloud in 45 seconds. Record it once on your phone and listen (10 minutes)."]),
+    dict(n=5, title="Design a class over a time window", watch=[], lesson=9, template="d13",
+         goal="Write a small class: events come in, queries ask about the recent past. The most Google-flavoured type.",
+         problems=[933],
+         predicted_read=["R1-3"],
+         tasks=["Solve the problem first (15 minutes).",
+                "Then read the prompt, the approach and the code of predicted problem R1-3 (15 minutes). Say aloud why it uses a deque plus a dict."]),
+    dict(n=6, title="Intervals and a heap of end times", watch=["intervals"], lesson=8, template="d12",
+         goal="Sort by start and merge in one pass; count rooms with a heap.",
+         problems=[56],
+         predicted_read=["R1-5"],
+         tasks=["After the problem, read the approach and code of predicted problem R1-5 (meeting rooms with a heap), 5 minutes."]),
+    dict(n=7, title="Binary search, and binary search on the answer", watch=["binary-search"], lesson=10, template="d14",
+         goal="Halve a sorted list each step, then binary search a range of answers with a check function.",
+         problems=[704, 875],
+         tasks=["Binary Search first (8 minutes). Then Koko Eating Bananas: open the hint if you are stuck after 10 minutes."]),
+    dict(n=8, title="Googleyness: answers aloud", watch=[], lesson=None, template=None,
+         goal="Answer the two most common questions in under 90 seconds each, and \"Why Google?\".",
+         problems=[],
+         tasks=["Write your answers to G1 (a mistake) and G2 (a disagreement) from the Googleyness page in your private notes: situation in 2 sentences, what YOU did, the result with a number, one lesson (12 minutes).",
+                "Say each aloud on a 90-second timer (8 minutes).",
+                "Say \"Why Google?\" in 60 seconds, and pick two real questions to ask the interviewer at the end (10 minutes)."]),
+    dict(n=9, title="Mini mock at the real time", watch=[], lesson=None, template=None,
+         goal="Solve a Google-style problem at 3:15 PM, aloud, in a Google Doc, against a timer.",
+         problems=[], predicted=["R1-1"],
+         tasks=["At 3:15 PM, sit where you will sit on Tuesday, with the same laptop and headphones. Record yourself on your phone.",
+                "Open predicted problem R1-1. Read only the prompt. 25-minute timer. In a Google Doc, aloud: clarifying questions, brute force and its cost, the better idea, code, test by hand.",
+                "Then open the hints and solution and compare (5 minutes). Listen to 2 minutes of your recording: count silences longer than 30 seconds."]),
+    dict(n=10, title="Light day and tech check", watch=[], lesson=None, template=None,
+         goal="Arrive rested, with every piece of equipment tested.",
+         problems=[],
+         tasks=["Read the 45-minute clock and the six steps on the interview page. Write the BFS-on-a-grid template once from memory (10 minutes).",
+                "Tech check: test camera, microphone and headphones in Google Meet. Open both interview links and the interview document link from the email. Log out of other Google accounts in that browser. Charge the laptop (10 minutes).",
+                "Read your story headlines once (10 minutes). Then stop and sleep early."]),
+]
+
+# If a day gives you more than 30 minutes, add these full lessons, in this order.
+STRETCH = [2, 3, 4, 5]

@@ -41,7 +41,7 @@
       next.classList.add('next');
       var title = $('.dt b', next).textContent;
       cta.href = next.getAttribute('href');
-      cta.textContent = (done ? 'Continue with Day ' : 'Start Day ') + next.dataset.day + ': ' + title;
+      cta.textContent = (done ? 'Continue with Day ' : 'Start Day ') + (next.dataset.n || next.dataset.day) + ': ' + title;
     } else { cta.textContent = 'All days done. Read the interview-day notes'; cta.href = '#interview'; }
     $('#prog').textContent = done + ' of ' + rows.length + ' days done';
     $('#pbar').style.width = (100 * done / rows.length) + '%';

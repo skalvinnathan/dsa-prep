@@ -51,36 +51,38 @@
 
 <p><strong>Intended approach:</strong> put every server in the queue at distance 0, then run one BFS. The first time BFS reaches a cell is the shortest distance from the nearest server. Cost O(R x C) time and space.</p>
 
-<pre><code>from collections import deque
+<div class="codehilite">
+<pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
 
 
-def nearest_server(grid):
-    """For each open cell, steps to the nearest 'S'. Walls '#' and unreachable cells get -1."""
-    rows, cols = len(grid), len(grid[0])
-    dist = [[-1] * cols for _ in range(rows)]
-    queue = deque()
-    for r in range(rows):                      # put ALL servers in the queue first
-        for c in range(cols):
-            if grid[r][c] == "S":
-                dist[r][c] = 0
-                queue.append((r, c))
-    while queue:
-        r, c = queue.popleft()
-        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            nr, nc = r + dr, c + dc
-            if (0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols
-                    and grid[nr][nc] != "#" and dist[nr][nc] == -1):
-                dist[nr][nc] = dist[r][c] + 1   # first visit = shortest distance
-                queue.append((nr, nc))
-    return dist
+<span class="k">def</span><span class="w"> </span><span class="nf">nearest_server</span><span class="p">(</span><span class="n">grid</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""For each open cell, steps to the nearest 'S'. Walls '#' and unreachable cells get -1."""</span>
+    <span class="n">rows</span><span class="p">,</span> <span class="n">cols</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">grid</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">grid</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">dist</span> <span class="o">=</span> <span class="p">[[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">cols</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">)]</span>
+    <span class="n">queue</span> <span class="o">=</span> <span class="n">deque</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">rows</span><span class="p">):</span>                      <span class="c1"># put ALL servers in the queue first</span>
+        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cols</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">grid</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">c</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"S"</span><span class="p">:</span>
+                <span class="n">dist</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+                <span class="n">queue</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">))</span>
+    <span class="k">while</span> <span class="n">queue</span><span class="p">:</span>
+        <span class="n">r</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">dr</span><span class="p">,</span> <span class="n">dc</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)):</span>
+            <span class="n">nr</span><span class="p">,</span> <span class="n">nc</span> <span class="o">=</span> <span class="n">r</span> <span class="o">+</span> <span class="n">dr</span><span class="p">,</span> <span class="n">c</span> <span class="o">+</span> <span class="n">dc</span>
+            <span class="k">if</span> <span class="p">(</span><span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">nr</span> <span class="o">&lt;</span> <span class="n">rows</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">nc</span> <span class="o">&lt;</span> <span class="n">cols</span>
+                    <span class="ow">and</span> <span class="n">grid</span><span class="p">[</span><span class="n">nr</span><span class="p">][</span><span class="n">nc</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"#"</span> <span class="ow">and</span> <span class="n">dist</span><span class="p">[</span><span class="n">nr</span><span class="p">][</span><span class="n">nc</span><span class="p">]</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>
+                <span class="n">dist</span><span class="p">[</span><span class="n">nr</span><span class="p">][</span><span class="n">nc</span><span class="p">]</span> <span class="o">=</span> <span class="n">dist</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">c</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span>   <span class="c1"># first visit = shortest distance</span>
+                <span class="n">queue</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">nr</span><span class="p">,</span> <span class="n">nc</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">dist</span>
 
 
-assert nearest_server(["S.."]) == [[0, 1, 2]]
-assert nearest_server(["S.S"]) == [[0, 1, 0]]
-assert nearest_server(["S#.", "..."]) == [[0, -1, 4], [1, 2, 3]]
-assert nearest_server(["..", ".."]) == [[-1, -1], [-1, -1]]   # no server at all
-assert nearest_server(["S#.", "##."]) == [[0, -1, -1], [-1, -1, -1]]  # walled off
+<span class="k">assert</span> <span class="n">nearest_server</span><span class="p">([</span><span class="s2">"S.."</span><span class="p">])</span> <span class="o">==</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]]</span>
+<span class="k">assert</span> <span class="n">nearest_server</span><span class="p">([</span><span class="s2">"S.S"</span><span class="p">])</span> <span class="o">==</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]]</span>
+<span class="k">assert</span> <span class="n">nearest_server</span><span class="p">([</span><span class="s2">"S#."</span><span class="p">,</span> <span class="s2">"..."</span><span class="p">])</span> <span class="o">==</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]]</span>
+<span class="k">assert</span> <span class="n">nearest_server</span><span class="p">([</span><span class="s2">".."</span><span class="p">,</span> <span class="s2">".."</span><span class="p">])</span> <span class="o">==</span> <span class="p">[[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]]</span>   <span class="c1"># no server at all</span>
+<span class="k">assert</span> <span class="n">nearest_server</span><span class="p">([</span><span class="s2">"S#."</span><span class="p">,</span> <span class="s2">"##."</span><span class="p">])</span> <span class="o">==</span> <span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]]</span>  <span class="c1"># walled off</span>
 </code></pre>
+</div>
 
 <p><strong>Follow-ups and short answers:</strong></p>
 
@@ -114,50 +116,52 @@ assert nearest_server(["S#.", "##."]) == [[0, -1, -1], [-1, -1, -1]]  # walled o
 
 <p><strong>Intended approach:</strong> BFS once from each friend (F BFS runs). Keep, for every node, the worst distance so far and how many friends reached it. Then scan the cafes. O(F x (n + E)) time, O(n + E) space. Say out loud: "if cafes are fewer than friends, BFS from the cafes instead: cost is min(F, C) BFS runs."</p>
 
-<pre><code>from collections import deque
+<div class="codehilite">
+<pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
 
 
-def bfs(graph, start):
-    dist = {start: 0}
-    queue = deque([start])
-    while queue:
-        node = queue.popleft()
-        for nxt in graph[node]:
-            if nxt not in dist:
-                dist[nxt] = dist[node] + 1
-                queue.append(nxt)
-    return dist
+<span class="k">def</span><span class="w"> </span><span class="nf">bfs</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">start</span><span class="p">):</span>
+    <span class="n">dist</span> <span class="o">=</span> <span class="p">{</span><span class="n">start</span><span class="p">:</span> <span class="mi">0</span><span class="p">}</span>
+    <span class="n">queue</span> <span class="o">=</span> <span class="n">deque</span><span class="p">([</span><span class="n">start</span><span class="p">])</span>
+    <span class="k">while</span> <span class="n">queue</span><span class="p">:</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="n">queue</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">nxt</span> <span class="ow">in</span> <span class="n">graph</span><span class="p">[</span><span class="n">node</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="n">nxt</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">dist</span><span class="p">:</span>
+                <span class="n">dist</span><span class="p">[</span><span class="n">nxt</span><span class="p">]</span> <span class="o">=</span> <span class="n">dist</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="o">+</span> <span class="mi">1</span>
+                <span class="n">queue</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">nxt</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">dist</span>
 
 
-def best_cafe(n, edges, friends, cafes):
-    """Cafe that minimises the longest trip of any friend. None if no cafe is reachable by all."""
-    graph = [[] for _ in range(n)]
-    for a, b in edges:
-        graph[a].append(b)
-        graph[b].append(a)
-    worst = [0] * n          # longest distance of any friend to this node
-    reached_by = [0] * n     # how many friends can reach this node
-    for f in friends:
-        for node, d in bfs(graph, f).items():
-            worst[node] = max(worst[node], d)
-            reached_by[node] += 1
-    best = None
-    for c in cafes:
-        if reached_by[c] == len(friends):
-            if best is None or worst[c] &lt; worst[best]:
-                best = c
-    return best
+<span class="k">def</span><span class="w"> </span><span class="nf">best_cafe</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">edges</span><span class="p">,</span> <span class="n">friends</span><span class="p">,</span> <span class="n">cafes</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Cafe that minimises the longest trip of any friend. None if no cafe is reachable by all."""</span>
+    <span class="n">graph</span> <span class="o">=</span> <span class="p">[[]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+    <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">edges</span><span class="p">:</span>
+        <span class="n">graph</span><span class="p">[</span><span class="n">a</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+        <span class="n">graph</span><span class="p">[</span><span class="n">b</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">a</span><span class="p">)</span>
+    <span class="n">worst</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span>          <span class="c1"># longest distance of any friend to this node</span>
+    <span class="n">reached_by</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span>     <span class="c1"># how many friends can reach this node</span>
+    <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">friends</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">node</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">bfs</span><span class="p">(</span><span class="n">graph</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="n">worst</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">worst</span><span class="p">[</span><span class="n">node</span><span class="p">],</span> <span class="n">d</span><span class="p">)</span>
+            <span class="n">reached_by</span><span class="p">[</span><span class="n">node</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">cafes</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">reached_by</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">==</span> <span class="nb">len</span><span class="p">(</span><span class="n">friends</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">best</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">worst</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">worst</span><span class="p">[</span><span class="n">best</span><span class="p">]:</span>
+                <span class="n">best</span> <span class="o">=</span> <span class="n">c</span>
+    <span class="k">return</span> <span class="n">best</span>
 
 
-# path 0-1-2-3-4, friends at both ends, cafes at 1 and 2: cafe 2 has worst trip 2
-assert best_cafe(5, [(0, 1), (1, 2), (2, 3), (3, 4)], [0, 4], [1, 2]) == 2
-# cycle is fine (visited set stops loops)
-assert best_cafe(4, [(0, 1), (1, 2), (2, 3), (3, 0)], [0, 2], [1, 3]) == 1
-# cafe 3 is in another component: unreachable
-assert best_cafe(4, [(0, 1), (1, 2)], [0, 2], [3]) is None
-# a friend can sit in the cafe
-assert best_cafe(3, [(0, 1), (1, 2)], [1], [0, 1]) == 1
+<span class="c1"># path 0-1-2-3-4, friends at both ends, cafes at 1 and 2: cafe 2 has worst trip 2</span>
+<span class="k">assert</span> <span class="n">best_cafe</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">])</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="c1"># cycle is fine (visited set stops loops)</span>
+<span class="k">assert</span> <span class="n">best_cafe</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">0</span><span class="p">)],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="c1"># cafe 3 is in another component: unreachable</span>
+<span class="k">assert</span> <span class="n">best_cafe</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">])</span> <span class="ow">is</span> <span class="kc">None</span>
+<span class="c1"># a friend can sit in the cafe</span>
+<span class="k">assert</span> <span class="n">best_cafe</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)],</span> <span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span> <span class="o">==</span> <span class="mi">1</span>
 </code></pre>
+</div>
 
 <p><strong>Follow-ups:</strong></p>
 
@@ -191,46 +195,48 @@ assert best_cafe(3, [(0, 1), (1, 2)], [1], [0, 1]) == 1
 
 <p><strong>Intended approach:</strong> a deque of events in time order plus a dict <code>client -&gt; events in window</code>. When time moves forward, pop old events from the left and decrement; delete the client when the count hits 0. The answer is <code>len(dict)</code>. Each event is added once and removed once, so cost is amortised O(1) per call. Memory O(events in window).</p>
 
-<pre><code>from collections import deque
+<div class="codehilite">
+<pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span>
 
 
-class DistinctClients:
-    """Count distinct clients seen in the last k seconds: window is (now - k, now]."""
+<span class="k">class</span><span class="w"> </span><span class="nc">DistinctClients</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Count distinct clients seen in the last k seconds: window is (now - k, now]."""</span>
 
-    def __init__(self, k):
-        self.k = k
-        self.events = deque()   # (timestamp, client_id), oldest on the left
-        self.count = {}         # client_id -&gt; number of its events inside the window
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">k</span> <span class="o">=</span> <span class="n">k</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">events</span> <span class="o">=</span> <span class="n">deque</span><span class="p">()</span>   <span class="c1"># (timestamp, client_id), oldest on the left</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">=</span> <span class="p">{}</span>         <span class="c1"># client_id -&gt; number of its events inside the window</span>
 
-    def add_event(self, timestamp, client_id):
-        # assumes timestamps arrive in non-decreasing order (ask!)
-        self.events.append((timestamp, client_id))
-        self.count[client_id] = self.count.get(client_id, 0) + 1
-        self._evict(timestamp)
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_event</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timestamp</span><span class="p">,</span> <span class="n">client_id</span><span class="p">):</span>
+        <span class="c1"># assumes timestamps arrive in non-decreasing order (ask!)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">timestamp</span><span class="p">,</span> <span class="n">client_id</span><span class="p">))</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">[</span><span class="n">client_id</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">client_id</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_evict</span><span class="p">(</span><span class="n">timestamp</span><span class="p">)</span>
 
-    def get_count(self, now):
-        self._evict(now)
-        return len(self.count)
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_count</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">now</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_evict</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">)</span>
 
-    def _evict(self, now):
-        while self.events and self.events[0][0] &lt;= now - self.k:
-            _, cid = self.events.popleft()
-            self.count[cid] -= 1
-            if self.count[cid] == 0:
-                del self.count[cid]
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">now</span><span class="p">):</span>
+        <span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">events</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span><span class="p">:</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">cid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">events</span><span class="o">.</span><span class="n">popleft</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">[</span><span class="n">cid</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">[</span><span class="n">cid</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">del</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span><span class="p">[</span><span class="n">cid</span><span class="p">]</span>
 
 
-d = DistinctClients(10)
-d.add_event(1, "a")
-d.add_event(2, "b")
-d.add_event(3, "a")
-assert d.get_count(3) == 2
-assert d.get_count(11) == 2     # t=1 left the window, but "a" also came at t=3
-assert d.get_count(12) == 1     # t=2 ("b") has left
-assert d.get_count(13) == 0     # window empty
-d.add_event(20, "c")
-assert d.get_count(20) == 1
+<span class="n">d</span> <span class="o">=</span> <span class="n">DistinctClients</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="n">d</span><span class="o">.</span><span class="n">add_event</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">)</span>
+<span class="n">d</span><span class="o">.</span><span class="n">add_event</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">)</span>
+<span class="n">d</span><span class="o">.</span><span class="n">add_event</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">d</span><span class="o">.</span><span class="n">get_count</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="k">assert</span> <span class="n">d</span><span class="o">.</span><span class="n">get_count</span><span class="p">(</span><span class="mi">11</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>     <span class="c1"># t=1 left the window, but "a" also came at t=3</span>
+<span class="k">assert</span> <span class="n">d</span><span class="o">.</span><span class="n">get_count</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>     <span class="c1"># t=2 ("b") has left</span>
+<span class="k">assert</span> <span class="n">d</span><span class="o">.</span><span class="n">get_count</span><span class="p">(</span><span class="mi">13</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>     <span class="c1"># window empty</span>
+<span class="n">d</span><span class="o">.</span><span class="n">add_event</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="s2">"c"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">d</span><span class="o">.</span><span class="n">get_count</span><span class="p">(</span><span class="mi">20</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
 </code></pre>
+</div>
 
 <p><strong>Follow-ups:</strong></p>
 
@@ -241,59 +247,61 @@ assert d.get_count(20) == 1
 <li>Related variants that were reported: "print a message only if it was not printed in the last 10 seconds", and a second version where a suppressed message also restarts its 10 seconds. Both are below.</li>
 </ul>
 
-<pre><code>from collections import OrderedDict
+<div class="codehilite">
+<pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">OrderedDict</span>
 
 
-class DistinctClientsSmall:
-    """Follow-up: memory O(distinct clients in window), not O(events)."""
+<span class="k">class</span><span class="w"> </span><span class="nc">DistinctClientsSmall</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Follow-up: memory O(distinct clients in window), not O(events)."""</span>
 
-    def __init__(self, k):
-        self.k = k
-        self.last_seen = OrderedDict()   # client -&gt; last time; oldest first
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">k</span> <span class="o">=</span> <span class="n">k</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last_seen</span> <span class="o">=</span> <span class="n">OrderedDict</span><span class="p">()</span>   <span class="c1"># client -&gt; last time; oldest first</span>
 
-    def add_event(self, timestamp, client_id):
-        self.last_seen[client_id] = timestamp
-        self.last_seen.move_to_end(client_id)    # now the newest
-        self._evict(timestamp)
+    <span class="k">def</span><span class="w"> </span><span class="nf">add_event</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timestamp</span><span class="p">,</span> <span class="n">client_id</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last_seen</span><span class="p">[</span><span class="n">client_id</span><span class="p">]</span> <span class="o">=</span> <span class="n">timestamp</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last_seen</span><span class="o">.</span><span class="n">move_to_end</span><span class="p">(</span><span class="n">client_id</span><span class="p">)</span>    <span class="c1"># now the newest</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_evict</span><span class="p">(</span><span class="n">timestamp</span><span class="p">)</span>
 
-    def get_count(self, now):
-        self._evict(now)
-        return len(self.last_seen)
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_count</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">now</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_evict</span><span class="p">(</span><span class="n">now</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">last_seen</span><span class="p">)</span>
 
-    def _evict(self, now):
-        while self.last_seen:
-            client, ts = next(iter(self.last_seen.items()))
-            if ts &gt; now - self.k:
-                break
-            self.last_seen.popitem(last=False)
-
-
-class MessageDedupe:
-    """Follow-up: print a message only if the same text was not PRINTED in the last 10 s."""
-
-    def __init__(self, window=10, suppressed_extends=False):
-        self.window = window
-        self.suppressed_extends = suppressed_extends   # variant 2 from the reports
-        self.last = {}
-
-    def should_print(self, timestamp, message):
-        prev = self.last.get(message)
-        ok = prev is None or timestamp - prev &gt;= self.window
-        if ok or self.suppressed_extends:
-            self.last[message] = timestamp
-        return ok
+    <span class="k">def</span><span class="w"> </span><span class="nf">_evict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">now</span><span class="p">):</span>
+        <span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">last_seen</span><span class="p">:</span>
+            <span class="n">client</span><span class="p">,</span> <span class="n">ts</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">last_seen</span><span class="o">.</span><span class="n">items</span><span class="p">()))</span>
+            <span class="k">if</span> <span class="n">ts</span> <span class="o">&gt;</span> <span class="n">now</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">k</span><span class="p">:</span>
+                <span class="k">break</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">last_seen</span><span class="o">.</span><span class="n">popitem</span><span class="p">(</span><span class="n">last</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
 
-s = DistinctClientsSmall(10)
-for t, c in [(1, "a"), (2, "b"), (3, "a")]:
-    s.add_event(t, c)
-assert [s.get_count(t) for t in (3, 11, 12, 13)] == [2, 2, 1, 0]
+<span class="k">class</span><span class="w"> </span><span class="nc">MessageDedupe</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Follow-up: print a message only if the same text was not PRINTED in the last 10 s."""</span>
 
-m = MessageDedupe()
-assert [m.should_print(t, "x") for t in (0, 5, 10, 15, 20)] == [True, False, True, False, True]
-m2 = MessageDedupe(suppressed_extends=True)
-assert [m2.should_print(t, "x") for t in (0, 5, 10, 15, 26)] == [True, False, False, False, True]
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">suppressed_extends</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">window</span> <span class="o">=</span> <span class="n">window</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">suppressed_extends</span> <span class="o">=</span> <span class="n">suppressed_extends</span>   <span class="c1"># variant 2 from the reports</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">should_print</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">timestamp</span><span class="p">,</span> <span class="n">message</span><span class="p">):</span>
+        <span class="n">prev</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">last</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+        <span class="n">ok</span> <span class="o">=</span> <span class="n">prev</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">timestamp</span> <span class="o">-</span> <span class="n">prev</span> <span class="o">&gt;=</span> <span class="bp">self</span><span class="o">.</span><span class="n">window</span>
+        <span class="k">if</span> <span class="n">ok</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">suppressed_extends</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">last</span><span class="p">[</span><span class="n">message</span><span class="p">]</span> <span class="o">=</span> <span class="n">timestamp</span>
+        <span class="k">return</span> <span class="n">ok</span>
+
+
+<span class="n">s</span> <span class="o">=</span> <span class="n">DistinctClientsSmall</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="s2">"b"</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="s2">"a"</span><span class="p">)]:</span>
+    <span class="n">s</span><span class="o">.</span><span class="n">add_event</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">get_count</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">13</span><span class="p">)]</span> <span class="o">==</span> <span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+
+<span class="n">m</span> <span class="o">=</span> <span class="n">MessageDedupe</span><span class="p">()</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">should_print</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">20</span><span class="p">)]</span> <span class="o">==</span> <span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">]</span>
+<span class="n">m2</span> <span class="o">=</span> <span class="n">MessageDedupe</span><span class="p">(</span><span class="n">suppressed_extends</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="k">assert</span> <span class="p">[</span><span class="n">m2</span><span class="o">.</span><span class="n">should_print</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">26</span><span class="p">)]</span> <span class="o">==</span> <span class="p">[</span><span class="kc">True</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">True</span><span class="p">]</span>
 </code></pre>
+</div>
 </details><p><strong>Hire-level 45 minutes:</strong> see the full scripted mock page.</p>
 <label class="done"><input type="checkbox" data-key="pp-R1-3"> I solved this from a blank page</label></section><section class="pp" id="r1-4"><h2>R1-4. Smallest missing number in a stream (design a class: hash set + moving pointer)</h2><p>Why this type: reported in a 2025 L4 onsite (Lean Hire, then the committee asked for an extra round on testing) and in a 2025 L3 report. The interviewer wanted several approaches with reasons, then tests, then "what if the counter overflows". This is also the hash-map-plus-pointer pattern.</p>
 
@@ -323,64 +331,66 @@ assert [m2.should_print(t, "x") for t in (0, 5, 10, 15, 26)] == [True, False, Fa
 <li>Intended: a set plus a pointer <code>answer</code>. Everything below the pointer is present. On <code>add</code>, move the pointer forward while the number is present. The pointer only moves forward, so the total pointer work is at most n over all calls: amortised O(1) per <code>add</code>, O(1) per <code>get</code>. O(n) memory.</li>
 </ul>
 
-<pre><code>import heapq
+<div class="codehilite">
+<pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
 
 
-class SmallestMissing:
-    """add(y) for y &gt;= 1; get() returns the smallest positive integer not added yet."""
+<span class="k">class</span><span class="w"> </span><span class="nc">SmallestMissing</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""add(y) for y &gt;= 1; get() returns the smallest positive integer not added yet."""</span>
 
-    def __init__(self):
-        self.present = set()
-        self.answer = 1          # every number below answer is present
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">present</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">answer</span> <span class="o">=</span> <span class="mi">1</span>          <span class="c1"># every number below answer is present</span>
 
-    def add(self, y):
-        self.present.add(y)
-        while self.answer in self.present:   # pointer only moves forward
-            self.answer += 1
+    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">present</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+        <span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">answer</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">present</span><span class="p">:</span>   <span class="c1"># pointer only moves forward</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">answer</span> <span class="o">+=</span> <span class="mi">1</span>
 
-    def get(self):
-        return self.answer
-
-
-class SmallestMissingWithRemove(SmallestMissing):
-    """Follow-up: remove(y) too. Holes below the pointer live in a min-heap (lazy delete)."""
-
-    def __init__(self):
-        super().__init__()
-        self.holes = []
-
-    def remove(self, y):
-        if y in self.present:
-            self.present.remove(y)
-            if y &lt; self.answer:
-                heapq.heappush(self.holes, y)
-
-    def get(self):
-        while self.holes and self.holes[0] in self.present:   # hole was filled again
-            heapq.heappop(self.holes)
-        return self.holes[0] if self.holes else self.answer
+    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">answer</span>
 
 
-s = SmallestMissing()
-assert s.get() == 1
-for y in (2, 3, 7):
-    s.add(y)
-assert s.get() == 1
-s.add(1)
-assert s.get() == 4
-s.add(3)                    # duplicate is harmless
-assert s.get() == 4
+<span class="k">class</span><span class="w"> </span><span class="nc">SmallestMissingWithRemove</span><span class="p">(</span><span class="n">SmallestMissing</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Follow-up: remove(y) too. Holes below the pointer live in a min-heap (lazy delete)."""</span>
 
-r = SmallestMissingWithRemove()
-for y in (1, 2, 3, 4):
-    r.add(y)
-assert r.get() == 5
-r.remove(2)
-r.remove(4)
-assert r.get() == 2
-r.add(2)
-assert r.get() == 4
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">holes</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">remove</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">y</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">present</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">present</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">y</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">answer</span><span class="p">:</span>
+                <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">holes</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">while</span> <span class="bp">self</span><span class="o">.</span><span class="n">holes</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">holes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">present</span><span class="p">:</span>   <span class="c1"># hole was filled again</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">holes</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">holes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">holes</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">answer</span>
+
+
+<span class="n">s</span> <span class="o">=</span> <span class="n">SmallestMissing</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">7</span><span class="p">):</span>
+    <span class="n">s</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="n">s</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="o">==</span> <span class="mi">4</span>
+<span class="n">s</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>                    <span class="c1"># duplicate is harmless</span>
+<span class="k">assert</span> <span class="n">s</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="o">==</span> <span class="mi">4</span>
+
+<span class="n">r</span> <span class="o">=</span> <span class="n">SmallestMissingWithRemove</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">):</span>
+    <span class="n">r</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="o">==</span> <span class="mi">5</span>
+<span class="n">r</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">r</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="n">r</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">()</span> <span class="o">==</span> <span class="mi">4</span>
 </code></pre>
+</div>
 
 <p><strong>Follow-ups:</strong></p>
 
@@ -413,26 +423,28 @@ assert r.get() == 4
 
 <p><strong>Intended approach:</strong> sort by start. Keep a min-heap of end times of rooms in use. For each meeting, if the earliest-ending room is free by the start, reuse it; otherwise open a new room. The heap size at the end is the answer. O(n log n) time, O(n) space. Alternative to mention: sort all starts and all ends separately and sweep with two pointers, same cost.</p>
 
-<pre><code>import heapq
+<div class="codehilite">
+<pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
 
 
-def min_rooms(meetings):
-    """meetings: list of (start, end), end exclusive. Fewest rooms so nothing overlaps."""
-    ends = []                                    # min-heap of end times of busy rooms
-    for start, end in sorted(meetings):
-        if ends and ends[0] &lt;= start:            # earliest room is free again: reuse it
-            heapq.heapreplace(ends, end)
-        else:
-            heapq.heappush(ends, end)
-    return len(ends)
+<span class="k">def</span><span class="w"> </span><span class="nf">min_rooms</span><span class="p">(</span><span class="n">meetings</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""meetings: list of (start, end), end exclusive. Fewest rooms so nothing overlaps."""</span>
+    <span class="n">ends</span> <span class="o">=</span> <span class="p">[]</span>                                    <span class="c1"># min-heap of end times of busy rooms</span>
+    <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">meetings</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">ends</span> <span class="ow">and</span> <span class="n">ends</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">start</span><span class="p">:</span>            <span class="c1"># earliest room is free again: reuse it</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heapreplace</span><span class="p">(</span><span class="n">ends</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">ends</span><span class="p">,</span> <span class="n">end</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">ends</span><span class="p">)</span>
 
 
-assert min_rooms([]) == 0
-assert min_rooms([(0, 30), (5, 10), (15, 20)]) == 2
-assert min_rooms([(7, 10), (2, 4)]) == 1
-assert min_rooms([(1, 5), (5, 10)]) == 1          # touching is not overlapping
-assert min_rooms([(1, 10), (2, 9), (3, 8), (9, 12)]) == 3
+<span class="k">assert</span> <span class="n">min_rooms</span><span class="p">([])</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="k">assert</span> <span class="n">min_rooms</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">20</span><span class="p">)])</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="k">assert</span> <span class="n">min_rooms</span><span class="p">([(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">)])</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="k">assert</span> <span class="n">min_rooms</span><span class="p">([(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">)])</span> <span class="o">==</span> <span class="mi">1</span>          <span class="c1"># touching is not overlapping</span>
+<span class="k">assert</span> <span class="n">min_rooms</span><span class="p">([(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">9</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span> <span class="p">(</span><span class="mi">9</span><span class="p">,</span> <span class="mi">12</span><span class="p">)])</span> <span class="o">==</span> <span class="mi">3</span>
 </code></pre>
+</div>
 
 <p><strong>Follow-ups:</strong></p>
 
@@ -465,34 +477,36 @@ assert min_rooms([(1, 10), (2, 9), (3, 8), (9, 12)]) == 3
 
 <p><strong>Intended approach:</strong> if capacity c works, any bigger capacity also works. That "monotonic yes/no" means binary search on c between max(jobs) and sum(jobs). Each check is a greedy O(n) pass. Total O(n log(sum)). O(1) extra space.</p>
 
-<pre><code>def min_capacity(jobs, days):
-    """Jobs run in order, never split. Smallest daily capacity that finishes in `days` days."""
+<div class="codehilite">
+<pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">min_capacity</span><span class="p">(</span><span class="n">jobs</span><span class="p">,</span> <span class="n">days</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Jobs run in order, never split. Smallest daily capacity that finishes in `days` days."""</span>
 
-    def days_needed(cap):
-        used, load = 1, 0
-        for job in jobs:
-            if load + job &gt; cap:      # start a new day
-                used += 1
-                load = 0
-            load += job
-        return used
+    <span class="k">def</span><span class="w"> </span><span class="nf">days_needed</span><span class="p">(</span><span class="n">cap</span><span class="p">):</span>
+        <span class="n">used</span><span class="p">,</span> <span class="n">load</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="n">jobs</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">load</span> <span class="o">+</span> <span class="n">job</span> <span class="o">&gt;</span> <span class="n">cap</span><span class="p">:</span>      <span class="c1"># start a new day</span>
+                <span class="n">used</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">load</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">load</span> <span class="o">+=</span> <span class="n">job</span>
+        <span class="k">return</span> <span class="n">used</span>
 
-    lo, hi = max(jobs), sum(jobs)     # answer is always inside [lo, hi]
-    while lo &lt; hi:
-        mid = (lo + hi) // 2
-        if days_needed(mid) &lt;= days:  # mid works: try smaller
-            hi = mid
-        else:
-            lo = mid + 1
-    return lo
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">jobs</span><span class="p">),</span> <span class="nb">sum</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span>     <span class="c1"># answer is always inside [lo, hi]</span>
+    <span class="k">while</span> <span class="n">lo</span> <span class="o">&lt;</span> <span class="n">hi</span><span class="p">:</span>
+        <span class="n">mid</span> <span class="o">=</span> <span class="p">(</span><span class="n">lo</span> <span class="o">+</span> <span class="n">hi</span><span class="p">)</span> <span class="o">//</span> <span class="mi">2</span>
+        <span class="k">if</span> <span class="n">days_needed</span><span class="p">(</span><span class="n">mid</span><span class="p">)</span> <span class="o">&lt;=</span> <span class="n">days</span><span class="p">:</span>  <span class="c1"># mid works: try smaller</span>
+            <span class="n">hi</span> <span class="o">=</span> <span class="n">mid</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">lo</span> <span class="o">=</span> <span class="n">mid</span> <span class="o">+</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">lo</span>
 
 
-assert min_capacity([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5) == 15
-assert min_capacity([3, 2, 2, 4, 1, 4], 3) == 6
-assert min_capacity([1, 2, 3, 1, 1], 4) == 3
-assert min_capacity([5], 1) == 5
-assert min_capacity([2, 2, 2], 10) == 2       # more days than jobs
+<span class="k">assert</span> <span class="n">min_capacity</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">],</span> <span class="mi">5</span><span class="p">)</span> <span class="o">==</span> <span class="mi">15</span>
+<span class="k">assert</span> <span class="n">min_capacity</span><span class="p">([</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">],</span> <span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span>
+<span class="k">assert</span> <span class="n">min_capacity</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="mi">4</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span>
+<span class="k">assert</span> <span class="n">min_capacity</span><span class="p">([</span><span class="mi">5</span><span class="p">],</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5</span>
+<span class="k">assert</span> <span class="n">min_capacity</span><span class="p">([</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="mi">10</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>       <span class="c1"># more days than jobs</span>
 </code></pre>
+</div>
 
 <p><strong>Follow-ups:</strong></p>
 
@@ -529,40 +543,42 @@ assert min_capacity([2, 2, 2], 10) == 2       # more days than jobs
 
 <p><strong>Intended approach:</strong> Dijkstra where the "distance" is the time you are at a station. From a station at time t, you can take any train leaving at or after t. Arrival times only get later along a path, so the greedy "pop the earliest time" is safe. O(T log T) time, O(T) space.</p>
 
-<pre><code>import heapq
-from collections import defaultdict
+<div class="codehilite">
+<pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
 
 
-def earliest_arrival(trains, start, dest, t0):
-    """trains: (from, to, depart, arrive). You are at `start` at time t0.
-    You can board any train whose depart &gt;= the time you are at that station.
-    Return the earliest arrival time at dest, or -1."""
-    leaving = defaultdict(list)
-    for frm, to, dep, arr in trains:
-        leaving[frm].append((dep, arr, to))
-    best = {start: t0}                  # earliest known time at each station
-    heap = [(t0, start)]
-    while heap:
-        t, station = heapq.heappop(heap)
-        if station == dest:
-            return t                    # first pop of dest is the earliest
-        if t &gt; best[station]:
-            continue                    # stale heap entry
-        for dep, arr, to in leaving[station]:
-            if dep &gt;= t and arr &lt; best.get(to, float("inf")):
-                best[to] = arr
-                heapq.heappush(heap, (arr, to))
-    return -1
+<span class="k">def</span><span class="w"> </span><span class="nf">earliest_arrival</span><span class="p">(</span><span class="n">trains</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">dest</span><span class="p">,</span> <span class="n">t0</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""trains: (from, to, depart, arrive). You are at `start` at time t0.</span>
+<span class="sd">    You can board any train whose depart &gt;= the time you are at that station.</span>
+<span class="sd">    Return the earliest arrival time at dest, or -1."""</span>
+    <span class="n">leaving</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">list</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">frm</span><span class="p">,</span> <span class="n">to</span><span class="p">,</span> <span class="n">dep</span><span class="p">,</span> <span class="n">arr</span> <span class="ow">in</span> <span class="n">trains</span><span class="p">:</span>
+        <span class="n">leaving</span><span class="p">[</span><span class="n">frm</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">dep</span><span class="p">,</span> <span class="n">arr</span><span class="p">,</span> <span class="n">to</span><span class="p">))</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="p">{</span><span class="n">start</span><span class="p">:</span> <span class="n">t0</span><span class="p">}</span>                  <span class="c1"># earliest known time at each station</span>
+    <span class="n">heap</span> <span class="o">=</span> <span class="p">[(</span><span class="n">t0</span><span class="p">,</span> <span class="n">start</span><span class="p">)]</span>
+    <span class="k">while</span> <span class="n">heap</span><span class="p">:</span>
+        <span class="n">t</span><span class="p">,</span> <span class="n">station</span> <span class="o">=</span> <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">heap</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">station</span> <span class="o">==</span> <span class="n">dest</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">t</span>                    <span class="c1"># first pop of dest is the earliest</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">&gt;</span> <span class="n">best</span><span class="p">[</span><span class="n">station</span><span class="p">]:</span>
+            <span class="k">continue</span>                    <span class="c1"># stale heap entry</span>
+        <span class="k">for</span> <span class="n">dep</span><span class="p">,</span> <span class="n">arr</span><span class="p">,</span> <span class="n">to</span> <span class="ow">in</span> <span class="n">leaving</span><span class="p">[</span><span class="n">station</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="n">dep</span> <span class="o">&gt;=</span> <span class="n">t</span> <span class="ow">and</span> <span class="n">arr</span> <span class="o">&lt;</span> <span class="n">best</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">to</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)):</span>
+                <span class="n">best</span><span class="p">[</span><span class="n">to</span><span class="p">]</span> <span class="o">=</span> <span class="n">arr</span>
+                <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">heap</span><span class="p">,</span> <span class="p">(</span><span class="n">arr</span><span class="p">,</span> <span class="n">to</span><span class="p">))</span>
+    <span class="k">return</span> <span class="o">-</span><span class="mi">1</span>
 
 
-T = [("A", "B", 1, 5), ("A", "C", 2, 3), ("C", "B", 3, 4), ("B", "D", 5, 9), ("B", "D", 4, 6)]
-assert earliest_arrival(T, "A", "B", 0) == 4        # A-&gt;C-&gt;B beats the direct train
-assert earliest_arrival(T, "A", "D", 0) == 6        # catch the 4 o'clock B-&gt;D
-assert earliest_arrival(T, "B", "D", 5) == 9        # the 4 o'clock train has gone; wait for 5
-assert earliest_arrival(T, "A", "D", 3) == -1       # every train out of A has left
-assert earliest_arrival(T, "A", "A", 7) == 7
-assert earliest_arrival(T, "D", "A", 0) == -1
+<span class="n">T</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"C"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="p">(</span><span class="s2">"C"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="p">(</span><span class="s2">"B"</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">9</span><span class="p">),</span> <span class="p">(</span><span class="s2">"B"</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">6</span><span class="p">)]</span>
+<span class="k">assert</span> <span class="n">earliest_arrival</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="mi">4</span>        <span class="c1"># A-&gt;C-&gt;B beats the direct train</span>
+<span class="k">assert</span> <span class="n">earliest_arrival</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="mi">6</span>        <span class="c1"># catch the 4 o'clock B-&gt;D</span>
+<span class="k">assert</span> <span class="n">earliest_arrival</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span> <span class="o">==</span> <span class="mi">9</span>        <span class="c1"># the 4 o'clock train has gone; wait for 5</span>
+<span class="k">assert</span> <span class="n">earliest_arrival</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span>       <span class="c1"># every train out of A has left</span>
+<span class="k">assert</span> <span class="n">earliest_arrival</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="mi">7</span><span class="p">)</span> <span class="o">==</span> <span class="mi">7</span>
+<span class="k">assert</span> <span class="n">earliest_arrival</span><span class="p">(</span><span class="n">T</span><span class="p">,</span> <span class="s2">"D"</span><span class="p">,</span> <span class="s2">"A"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span> <span class="o">==</span> <span class="o">-</span><span class="mi">1</span>
 </code></pre>
+</div>
 
 <p><strong>Follow-ups:</strong></p>
 
@@ -594,38 +610,40 @@ assert earliest_arrival(T, "D", "A", 0) == -1
 
 <p><strong>Intended approach:</strong> union-find (disjoint set). Each new cell is a new island (+1). For each land neighbour in a different set, union them (-1). With path compression (and union by size if asked), each operation is nearly O(1): total O(k x α(k)). Memory O(k).</p>
 
-<pre><code>def islands_after_each(rows, cols, positions):
-    """Water grid; land is added cell by cell. Return the island count after each addition."""
-    parent = {}
+<div class="codehilite">
+<pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">islands_after_each</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">cols</span><span class="p">,</span> <span class="n">positions</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Water grid; land is added cell by cell. Return the island count after each addition."""</span>
+    <span class="n">parent</span> <span class="o">=</span> <span class="p">{}</span>
 
-    def find(x):
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]     # path halving keeps trees flat
-            x = parent[x]
-        return x
+    <span class="k">def</span><span class="w"> </span><span class="nf">find</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+        <span class="k">while</span> <span class="n">parent</span><span class="p">[</span><span class="n">x</span><span class="p">]</span> <span class="o">!=</span> <span class="n">x</span><span class="p">:</span>
+            <span class="n">parent</span><span class="p">[</span><span class="n">x</span><span class="p">]</span> <span class="o">=</span> <span class="n">parent</span><span class="p">[</span><span class="n">parent</span><span class="p">[</span><span class="n">x</span><span class="p">]]</span>     <span class="c1"># path halving keeps trees flat</span>
+            <span class="n">x</span> <span class="o">=</span> <span class="n">parent</span><span class="p">[</span><span class="n">x</span><span class="p">]</span>
+        <span class="k">return</span> <span class="n">x</span>
 
-    count, out = 0, []
-    for r, c in positions:
-        if (r, c) in parent:                  # same cell added twice
-            out.append(count)
-            continue
-        parent[(r, c)] = (r, c)
-        count += 1                            # new island of one cell...
-        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):
-            if 0 &lt;= nr &lt; rows and 0 &lt;= nc &lt; cols and (nr, nc) in parent:
-                a, b = find((r, c)), find((nr, nc))
-                if a != b:                    # ...that merges with each distinct neighbour island
-                    parent[a] = b
-                    count -= 1
-        out.append(count)
-    return out
+    <span class="n">count</span><span class="p">,</span> <span class="n">out</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">positions</span><span class="p">:</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span> <span class="ow">in</span> <span class="n">parent</span><span class="p">:</span>                  <span class="c1"># same cell added twice</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
+            <span class="k">continue</span>
+        <span class="n">parent</span><span class="p">[(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">)]</span> <span class="o">=</span> <span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">)</span>
+        <span class="n">count</span> <span class="o">+=</span> <span class="mi">1</span>                            <span class="c1"># new island of one cell...</span>
+        <span class="k">for</span> <span class="n">nr</span><span class="p">,</span> <span class="n">nc</span> <span class="ow">in</span> <span class="p">((</span><span class="n">r</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="p">(</span><span class="n">r</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="p">),</span> <span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)):</span>
+            <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">nr</span> <span class="o">&lt;</span> <span class="n">rows</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">nc</span> <span class="o">&lt;</span> <span class="n">cols</span> <span class="ow">and</span> <span class="p">(</span><span class="n">nr</span><span class="p">,</span> <span class="n">nc</span><span class="p">)</span> <span class="ow">in</span> <span class="n">parent</span><span class="p">:</span>
+                <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">find</span><span class="p">((</span><span class="n">r</span><span class="p">,</span> <span class="n">c</span><span class="p">)),</span> <span class="n">find</span><span class="p">((</span><span class="n">nr</span><span class="p">,</span> <span class="n">nc</span><span class="p">))</span>
+                <span class="k">if</span> <span class="n">a</span> <span class="o">!=</span> <span class="n">b</span><span class="p">:</span>                    <span class="c1"># ...that merges with each distinct neighbour island</span>
+                    <span class="n">parent</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">=</span> <span class="n">b</span>
+                    <span class="n">count</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">count</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
 
 
-assert islands_after_each(3, 3, [(0, 0), (0, 1), (1, 2), (2, 1)]) == [1, 1, 2, 3]
-assert islands_after_each(3, 3, [(0, 0), (0, 2), (0, 1)]) == [1, 2, 1]   # bridge joins two
-assert islands_after_each(1, 1, [(0, 0), (0, 0)]) == [1, 1]
-assert islands_after_each(3, 3, [(0, 1), (1, 0), (1, 2), (2, 1), (1, 1)]) == [1, 2, 3, 4, 1]
+<span class="k">assert</span> <span class="n">islands_after_each</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">islands_after_each</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>   <span class="c1"># bridge joins two</span>
+<span class="k">assert</span> <span class="n">islands_after_each</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)])</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">islands_after_each</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span> <span class="o">==</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span>
 </code></pre>
+</div>
 
 <p><strong>Follow-ups:</strong></p>
 
@@ -661,39 +679,41 @@ assert islands_after_each(3, 3, [(0, 1), (1, 0), (1, 2), (2, 1), (1, 1)]) == [1,
 <p>Follow-up 1, "the path must pass through these checkpoints": because each move goes exactly one column right, a path visits each column exactly once. So a checkpoint at (r, c) means "in column c, only row r is allowed". After computing column c, zero every other row. Two checkpoints in the same column: answer 0.
 Follow-up 2, "checkpoints must be visited in this order": the order is forced by the columns. If the given order is not sorted by column, the answer is 0; otherwise it is the same as follow-up 1.</p>
 
-<pre><code>def count_paths(n, m, checkpoints=()):
-    """n rows, m columns. Start bottom-left (n-1, 0), end bottom-right (n-1, m-1).
-    Moves: right, up-right, down-right. Optional checkpoints (row, col) must all be visited."""
-    must = {}                                   # column -&gt; the only row allowed there
-    for r, c in checkpoints:
-        if must.get(c, r) != r:
-            return 0                            # two checkpoints in one column: impossible
-        must[c] = r
-    ways = [0] * n
-    ways[n - 1] = 1
-    if must.get(0, n - 1) != n - 1:
-        return 0
-    for c in range(1, m):
-        new = [0] * n
-        for r in range(n):
-            new[r] = ways[r]                    # came straight right
-            if r &gt; 0:
-                new[r] += ways[r - 1]           # came down-right from the row above
-            if r + 1 &lt; n:
-                new[r] += ways[r + 1]           # came up-right from the row below
-        if c in must:
-            keep = must[c]
-            new = [new[r] if r == keep else 0 for r in range(n)]
-        ways = new
-    return ways[n - 1]
+<div class="codehilite">
+<pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">count_paths</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">m</span><span class="p">,</span> <span class="n">checkpoints</span><span class="o">=</span><span class="p">()):</span>
+<span class="w">    </span><span class="sd">"""n rows, m columns. Start bottom-left (n-1, 0), end bottom-right (n-1, m-1).</span>
+<span class="sd">    Moves: right, up-right, down-right. Optional checkpoints (row, col) must all be visited."""</span>
+    <span class="n">must</span> <span class="o">=</span> <span class="p">{}</span>                                   <span class="c1"># column -&gt; the only row allowed there</span>
+    <span class="k">for</span> <span class="n">r</span><span class="p">,</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">checkpoints</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">must</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">r</span><span class="p">)</span> <span class="o">!=</span> <span class="n">r</span><span class="p">:</span>
+            <span class="k">return</span> <span class="mi">0</span>                            <span class="c1"># two checkpoints in one column: impossible</span>
+        <span class="n">must</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="n">r</span>
+    <span class="n">ways</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span>
+    <span class="n">ways</span><span class="p">[</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">must</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">!=</span> <span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">m</span><span class="p">):</span>
+        <span class="n">new</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span>
+        <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+            <span class="n">new</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="o">=</span> <span class="n">ways</span><span class="p">[</span><span class="n">r</span><span class="p">]</span>                    <span class="c1"># came straight right</span>
+            <span class="k">if</span> <span class="n">r</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">new</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="o">+=</span> <span class="n">ways</span><span class="p">[</span><span class="n">r</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>           <span class="c1"># came down-right from the row above</span>
+            <span class="k">if</span> <span class="n">r</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="n">n</span><span class="p">:</span>
+                <span class="n">new</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="o">+=</span> <span class="n">ways</span><span class="p">[</span><span class="n">r</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>           <span class="c1"># came up-right from the row below</span>
+        <span class="k">if</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">must</span><span class="p">:</span>
+            <span class="n">keep</span> <span class="o">=</span> <span class="n">must</span><span class="p">[</span><span class="n">c</span><span class="p">]</span>
+            <span class="n">new</span> <span class="o">=</span> <span class="p">[</span><span class="n">new</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="k">if</span> <span class="n">r</span> <span class="o">==</span> <span class="n">keep</span> <span class="k">else</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">)]</span>
+        <span class="n">ways</span> <span class="o">=</span> <span class="n">new</span>
+    <span class="k">return</span> <span class="n">ways</span><span class="p">[</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
 
 
-assert count_paths(1, 5) == 1
-assert count_paths(2, 3) == 2
-assert count_paths(3, 4) == 4
-assert count_paths(3, 5, [(1, 2)]) == 4        # must pass the middle row in column 2
-assert count_paths(3, 5, [(1, 2), (2, 2)]) == 0
+<span class="k">assert</span> <span class="n">count_paths</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="k">assert</span> <span class="n">count_paths</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="k">assert</span> <span class="n">count_paths</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="o">==</span> <span class="mi">4</span>
+<span class="k">assert</span> <span class="n">count_paths</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span> <span class="o">==</span> <span class="mi">4</span>        <span class="c1"># must pass the middle row in column 2</span>
+<span class="k">assert</span> <span class="n">count_paths</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)])</span> <span class="o">==</span> <span class="mi">0</span>
 </code></pre>
+</div>
 
 <p><strong>More follow-ups:</strong></p>
 
@@ -727,31 +747,33 @@ assert count_paths(3, 5, [(1, 2), (2, 2)]) == 0
 
 <p><strong>Intended approach:</strong> a trie where each edge is a whole line (a dict of dicts). Insert files one by one. If, while inserting, the next line is already a child, an earlier file shares this prefix, so update the best length. O(total lines) dict operations (each costs the line length to hash). Memory O(total lines). Alternative to mention: sort the files as lists of lines; the best pair is always adjacent after sorting.</p>
 
-<pre><code>def longest_shared_prefix(files):
-    """files: list of files, each a list of lines.
-    Longest number of leading lines that some two files have in common."""
-    root = {}
-    best = 0
-    for lines in files:
-        node = root
-        for depth, line in enumerate(lines, 1):
-            if line in node:          # an earlier file already has these `depth` lines
-                best = max(best, depth)
-            else:
-                node[line] = {}
-            node = node[line]
-    return best
+<div class="codehilite">
+<pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">longest_shared_prefix</span><span class="p">(</span><span class="n">files</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""files: list of files, each a list of lines.</span>
+<span class="sd">    Longest number of leading lines that some two files have in common."""</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">best</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">lines</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
+        <span class="n">node</span> <span class="o">=</span> <span class="n">root</span>
+        <span class="k">for</span> <span class="n">depth</span><span class="p">,</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">lines</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">node</span><span class="p">:</span>          <span class="c1"># an earlier file already has these `depth` lines</span>
+                <span class="n">best</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">best</span><span class="p">,</span> <span class="n">depth</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">node</span><span class="p">[</span><span class="n">line</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="n">node</span> <span class="o">=</span> <span class="n">node</span><span class="p">[</span><span class="n">line</span><span class="p">]</span>
+    <span class="k">return</span> <span class="n">best</span>
 
 
-a = ["import os", "import sys", "x = 1"]
-b = ["import os", "import sys", "y = 2"]
-c = ["import os", "print(1)"]
-assert longest_shared_prefix([a, b, c]) == 2
-assert longest_shared_prefix([a, c]) == 1
-assert longest_shared_prefix([a, ["#!"], []]) == 0
-assert longest_shared_prefix([a, a[:]]) == 3          # identical files
-assert longest_shared_prefix([]) == 0
+<span class="n">a</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"import os"</span><span class="p">,</span> <span class="s2">"import sys"</span><span class="p">,</span> <span class="s2">"x = 1"</span><span class="p">]</span>
+<span class="n">b</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"import os"</span><span class="p">,</span> <span class="s2">"import sys"</span><span class="p">,</span> <span class="s2">"y = 2"</span><span class="p">]</span>
+<span class="n">c</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"import os"</span><span class="p">,</span> <span class="s2">"print(1)"</span><span class="p">]</span>
+<span class="k">assert</span> <span class="n">longest_shared_prefix</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">])</span> <span class="o">==</span> <span class="mi">2</span>
+<span class="k">assert</span> <span class="n">longest_shared_prefix</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">c</span><span class="p">])</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="k">assert</span> <span class="n">longest_shared_prefix</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="p">[</span><span class="s2">"#!"</span><span class="p">],</span> <span class="p">[]])</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="k">assert</span> <span class="n">longest_shared_prefix</span><span class="p">([</span><span class="n">a</span><span class="p">,</span> <span class="n">a</span><span class="p">[:]])</span> <span class="o">==</span> <span class="mi">3</span>          <span class="c1"># identical files</span>
+<span class="k">assert</span> <span class="n">longest_shared_prefix</span><span class="p">([])</span> <span class="o">==</span> <span class="mi">0</span>
 </code></pre>
+</div>
 
 <p><strong>Follow-ups:</strong></p>
 
@@ -784,35 +806,37 @@ assert longest_shared_prefix([]) == 0
 
 <p><strong>Intended approach:</strong> two min-heaps. <code>free</code> holds free room numbers. <code>busy</code> holds (end_time, room). For each meeting in start order, move every room with end &lt;= start from busy to free. If a room is free, take the lowest. If not, pop the earliest (end, room) and push (end + duration, room). O(m log m + m log n) time, O(n) space.</p>
 
-<pre><code>import heapq
+<div class="codehilite">
+<pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">heapq</span>
 
 
-def most_booked(n, meetings):
-    """Rooms 0..n-1. Each meeting takes the free room with the lowest number.
-    If none is free it waits for the room that frees first (lowest number on ties),
-    keeping its length. Return the room that held the most meetings (lowest on ties)."""
-    free = list(range(n))            # min-heap of free room numbers
-    busy = []                        # min-heap of (end_time, room)
-    used = [0] * n
-    for start, end in sorted(meetings):
-        while busy and busy[0][0] &lt;= start:            # release rooms finished by now
-            _, room = heapq.heappop(busy)
-            heapq.heappush(free, room)
-        if free:
-            room = heapq.heappop(free)
-            heapq.heappush(busy, (end, room))
-        else:                                          # delay the meeting
-            done, room = heapq.heappop(busy)
-            heapq.heappush(busy, (done + end - start, room))
-        used[room] += 1
-    return used.index(max(used))
+<span class="k">def</span><span class="w"> </span><span class="nf">most_booked</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">meetings</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Rooms 0..n-1. Each meeting takes the free room with the lowest number.</span>
+<span class="sd">    If none is free it waits for the room that frees first (lowest number on ties),</span>
+<span class="sd">    keeping its length. Return the room that held the most meetings (lowest on ties)."""</span>
+    <span class="n">free</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>            <span class="c1"># min-heap of free room numbers</span>
+    <span class="n">busy</span> <span class="o">=</span> <span class="p">[]</span>                        <span class="c1"># min-heap of (end_time, room)</span>
+    <span class="n">used</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span>
+    <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">meetings</span><span class="p">):</span>
+        <span class="k">while</span> <span class="n">busy</span> <span class="ow">and</span> <span class="n">busy</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">start</span><span class="p">:</span>            <span class="c1"># release rooms finished by now</span>
+            <span class="n">_</span><span class="p">,</span> <span class="n">room</span> <span class="o">=</span> <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">busy</span><span class="p">)</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">free</span><span class="p">,</span> <span class="n">room</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">free</span><span class="p">:</span>
+            <span class="n">room</span> <span class="o">=</span> <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">free</span><span class="p">)</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">busy</span><span class="p">,</span> <span class="p">(</span><span class="n">end</span><span class="p">,</span> <span class="n">room</span><span class="p">))</span>
+        <span class="k">else</span><span class="p">:</span>                                          <span class="c1"># delay the meeting</span>
+            <span class="n">done</span><span class="p">,</span> <span class="n">room</span> <span class="o">=</span> <span class="n">heapq</span><span class="o">.</span><span class="n">heappop</span><span class="p">(</span><span class="n">busy</span><span class="p">)</span>
+            <span class="n">heapq</span><span class="o">.</span><span class="n">heappush</span><span class="p">(</span><span class="n">busy</span><span class="p">,</span> <span class="p">(</span><span class="n">done</span> <span class="o">+</span> <span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">,</span> <span class="n">room</span><span class="p">))</span>
+        <span class="n">used</span><span class="p">[</span><span class="n">room</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">used</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">used</span><span class="p">))</span>
 
 
-assert most_booked(2, [(0, 10), (1, 5), (2, 7), (3, 4)]) == 0
-assert most_booked(3, [(1, 20), (2, 10), (3, 5), (4, 9), (6, 8)]) == 1
-assert most_booked(1, [(0, 1), (5, 6)]) == 0
-assert most_booked(4, [(0, 1)]) == 0
+<span class="k">assert</span> <span class="n">most_booked</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">7</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)])</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="k">assert</span> <span class="n">most_booked</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">9</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mi">8</span><span class="p">)])</span> <span class="o">==</span> <span class="mi">1</span>
+<span class="k">assert</span> <span class="n">most_booked</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">)])</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="k">assert</span> <span class="n">most_booked</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="p">[(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)])</span> <span class="o">==</span> <span class="mi">0</span>
 </code></pre>
+</div>
 
 <p><strong>Follow-ups:</strong></p>
 
@@ -847,75 +871,77 @@ assert most_booked(4, [(0, 1)]) == 0
 
 <p>Follow-up: "Now you win with K in a row on a big board (like gomoku)." Counters do not work. From the last move, walk both ways in 4 directions and count: O(K) per move.</p>
 
-<pre><code>class TicTacToe:
-    """n x n board, players 1 and 2. move() returns the winner (1 or 2) or 0. O(1) per move."""
+<div class="codehilite">
+<pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TicTacToe</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""n x n board, players 1 and 2. move() returns the winner (1 or 2) or 0. O(1) per move."""</span>
 
-    def __init__(self, n):
-        self.n = n
-        self.rows = [0] * n           # player 1 adds +1, player 2 adds -1
-        self.cols = [0] * n
-        self.diag = 0
-        self.anti = 0
-        self.taken = set()
-        self.winner = 0
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">=</span> <span class="n">n</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span>           <span class="c1"># player 1 adds +1, player 2 adds -1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cols</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="n">n</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">diag</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">anti</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">taken</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">winner</span> <span class="o">=</span> <span class="mi">0</span>
 
-    def move(self, row, col, player):
-        if self.winner:
-            raise ValueError("game is over")
-        if not (0 &lt;= row &lt; self.n and 0 &lt;= col &lt; self.n) or (row, col) in self.taken:
-            raise ValueError("bad move")
-        self.taken.add((row, col))
-        step = 1 if player == 1 else -1
-        self.rows[row] += step
-        self.cols[col] += step
-        if row == col:
-            self.diag += step
-        if row + col == self.n - 1:
-            self.anti += step
-        target = step * self.n
-        if target in (self.rows[row], self.cols[col], self.diag, self.anti):
-            self.winner = player
-        return self.winner
-
-
-def wins_k_in_row(board, row, col, k):
-    """Follow-up: did the stone just placed at (row, col) make k in a row? O(k)."""
-    player = board[row][col]
-    n_rows, n_cols = len(board), len(board[0])
-    for dr, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):
-        run = 1
-        for sign in (1, -1):                       # walk both ways along the line
-            r, c = row + sign * dr, col + sign * dc
-            while 0 &lt;= r &lt; n_rows and 0 &lt;= c &lt; n_cols and board[r][c] == player:
-                run += 1
-                r, c = r + sign * dr, c + sign * dc
-        if run &gt;= k:
-            return True
-    return False
+    <span class="k">def</span><span class="w"> </span><span class="nf">move</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">col</span><span class="p">,</span> <span class="n">player</span><span class="p">):</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">winner</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"game is over"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">row</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">col</span> <span class="o">&lt;</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="n">col</span><span class="p">)</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">taken</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"bad move"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">taken</span><span class="o">.</span><span class="n">add</span><span class="p">((</span><span class="n">row</span><span class="p">,</span> <span class="n">col</span><span class="p">))</span>
+        <span class="n">step</span> <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="n">player</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="o">-</span><span class="mi">1</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">[</span><span class="n">row</span><span class="p">]</span> <span class="o">+=</span> <span class="n">step</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cols</span><span class="p">[</span><span class="n">col</span><span class="p">]</span> <span class="o">+=</span> <span class="n">step</span>
+        <span class="k">if</span> <span class="n">row</span> <span class="o">==</span> <span class="n">col</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">diag</span> <span class="o">+=</span> <span class="n">step</span>
+        <span class="k">if</span> <span class="n">row</span> <span class="o">+</span> <span class="n">col</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span> <span class="o">-</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">anti</span> <span class="o">+=</span> <span class="n">step</span>
+        <span class="n">target</span> <span class="o">=</span> <span class="n">step</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">n</span>
+        <span class="k">if</span> <span class="n">target</span> <span class="ow">in</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">rows</span><span class="p">[</span><span class="n">row</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">cols</span><span class="p">[</span><span class="n">col</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">diag</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">anti</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">winner</span> <span class="o">=</span> <span class="n">player</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">winner</span>
 
 
-g = TicTacToe(3)
-assert g.move(0, 0, 1) == 0
-assert g.move(0, 2, 2) == 0
-assert g.move(1, 1, 1) == 0
-assert g.move(1, 2, 2) == 0
-assert g.move(2, 2, 1) == 1          # main diagonal
-try:
-    g.move(2, 0, 2)
-    assert False
-except ValueError:
-    pass
+<span class="k">def</span><span class="w"> </span><span class="nf">wins_k_in_row</span><span class="p">(</span><span class="n">board</span><span class="p">,</span> <span class="n">row</span><span class="p">,</span> <span class="n">col</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Follow-up: did the stone just placed at (row, col) make k in a row? O(k)."""</span>
+    <span class="n">player</span> <span class="o">=</span> <span class="n">board</span><span class="p">[</span><span class="n">row</span><span class="p">][</span><span class="n">col</span><span class="p">]</span>
+    <span class="n">n_rows</span><span class="p">,</span> <span class="n">n_cols</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">board</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">board</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">for</span> <span class="n">dr</span><span class="p">,</span> <span class="n">dc</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)):</span>
+        <span class="n">run</span> <span class="o">=</span> <span class="mi">1</span>
+        <span class="k">for</span> <span class="n">sign</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">):</span>                       <span class="c1"># walk both ways along the line</span>
+            <span class="n">r</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">row</span> <span class="o">+</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">dr</span><span class="p">,</span> <span class="n">col</span> <span class="o">+</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">dc</span>
+            <span class="k">while</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">r</span> <span class="o">&lt;</span> <span class="n">n_rows</span> <span class="ow">and</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">c</span> <span class="o">&lt;</span> <span class="n">n_cols</span> <span class="ow">and</span> <span class="n">board</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">c</span><span class="p">]</span> <span class="o">==</span> <span class="n">player</span><span class="p">:</span>
+                <span class="n">run</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">r</span><span class="p">,</span> <span class="n">c</span> <span class="o">=</span> <span class="n">r</span> <span class="o">+</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">dr</span><span class="p">,</span> <span class="n">c</span> <span class="o">+</span> <span class="n">sign</span> <span class="o">*</span> <span class="n">dc</span>
+        <span class="k">if</span> <span class="n">run</span> <span class="o">&gt;=</span> <span class="n">k</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
 
-b = [[0] * 5 for _ in range(5)]
-for c in (1, 2, 3):
-    b[2][c] = 1
-assert wins_k_in_row(b, 2, 2, 3) is True
-assert wins_k_in_row(b, 2, 2, 4) is False
-d = [[0] * 5 for _ in range(5)]
-d[0][4] = d[1][3] = d[2][2] = 2           # anti-diagonal only
-assert wins_k_in_row(d, 1, 3, 3) is True
-assert wins_k_in_row(d, 1, 3, 4) is False
+
+<span class="n">g</span> <span class="o">=</span> <span class="n">TicTacToe</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">g</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="k">assert</span> <span class="n">g</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="k">assert</span> <span class="n">g</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="k">assert</span> <span class="n">g</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span>
+<span class="k">assert</span> <span class="n">g</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>          <span class="c1"># main diagonal</span>
+<span class="k">try</span><span class="p">:</span>
+    <span class="n">g</span><span class="o">.</span><span class="n">move</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="kc">False</span>
+<span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+    <span class="k">pass</span>
+
+<span class="n">b</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">5</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span>
+<span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+    <span class="n">b</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="n">c</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="k">assert</span> <span class="n">wins_k_in_row</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">True</span>
+<span class="k">assert</span> <span class="n">wins_k_in_row</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span>
+<span class="n">d</span> <span class="o">=</span> <span class="p">[[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">5</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">)]</span>
+<span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">4</span><span class="p">]</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="n">d</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mi">2</span>           <span class="c1"># anti-diagonal only</span>
+<span class="k">assert</span> <span class="n">wins_k_in_row</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">True</span>
+<span class="k">assert</span> <span class="n">wins_k_in_row</span><span class="p">(</span><span class="n">d</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span>
 </code></pre>
+</div>
 
 <p><strong>More follow-ups:</strong></p>
 

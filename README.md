@@ -4,7 +4,7 @@
 
 A one-page-a-day path to learn data structures and algorithms in Python, written for a working engineer who has never studied DSA and is aiming at Google-style coding rounds.
 
-30 minutes a day: 19 short daily pages from Thu 17 Dec 2026 to Mon 4 Jan 2027, the day before Round 1. Each has a few minutes of video and one or two problems, or a Googleyness task. The full 14-lesson course is kept for days with more time.
+Three ways in: the **10-day sprint** to Round 1 (30 minutes a day, Sat 26 Dec 2026 to Mon 4 Jan 2027), the **19-day course** (30 minutes a day, more topics, for later), and the **14 full lessons** for days with more time.
 
 Each full lesson has six steps: watch one video per topic, see the idea move in the visual lab, read the idea with do and do not, type the tested Python pattern, solve the named problems (with hints), and close the day.
 
@@ -12,7 +12,7 @@ Each full lesson has six steps: watch one video per topic, see the idea move in 
 
 | Page | What it is |
 |---|---|
-| Plan | The 19 thirty-minute days, with a "continue" button to your next day, and the 14 full lessons |
+| Plan | The 10-day sprint with a "continue" button, then the 19-day course and the 14 full lessons |
 | Visual lab | 23 animated lessons: step through an algorithm next to its Python |
 | Predicted problems | 12 Google-style problems with hints, tested solutions and follow-ups |
 | The interview | How the rounds run, the 45-minute clock, scoring, a scripted mock, a readiness test |
@@ -30,7 +30,7 @@ pip install markdown2
 python build.py        # needs node for the lab; writes docs/
 ```
 
-- `plan.py`: the 14 full lessons with their problems and hints, and the 30-minute daily track (`TRACK`).
+- `plan.py`: the 14 full lessons with their problems and hints, the 19-day 30-minute course (`TRACK`) and the 10-day sprint (`SPRINT`).
 - `templates/*.py`: the Python patterns. Each file ends with checks, and the build runs them.
 - `data/topics.json`: topics, do and do not, and video links.
 - `content/*.md`: the reference pages.
