@@ -218,6 +218,13 @@ def tfile(kind, n):
     return TRACKS[kind]["file"] % n
 
 
+SCHED_POS = {kn: i for i, kn in enumerate(plan.SCHEDULE, 1)}
+
+
+def sched_date(i):
+    return datetime.date(*plan.SCHEDULE_START) + datetime.timedelta(days=i - 1)
+
+
 def sprint_date(n):
     return datetime.date(*plan.SPRINT_START) + datetime.timedelta(days=n - 1)
 
@@ -253,7 +260,7 @@ def build_track(kind, t, pp_titles):
         do.append('<ul class="probs"><li class="prob"><label><input type="checkbox" data-key="pp-%s"><span><a href="problems.html#%s">%s. %s</a></span></label></li></ul>' % (x, x.lower(), x, E(pp_titles[x])))
     if t.get("mock_problem"):
         num, title, slug = t["mock_problem"]
-        do.append('<details><summary>The mock problem (open only at 3:15 PM)</summary><ul class="probs"><li class="prob"><a href="%s" target="_blank" rel="noopener">%d. %s</a></li></ul></details>' % (lc(slug), num, E(title)))
+        do.append('<details><summary>The mock problem (open only when you start the timer)</summary><ul class="probs"><li class="prob"><a href="%s" target="_blank" rel="noopener">%d. %s</a></li></ul></details>' % (lc(slug), num, E(title)))
     if t.get("template"):
         do.append('<details><summary>Pattern code for today (open if you are stuck, then type it yourself)</summary>%s</details>' % template_html(t["template"]))
     how = "In a Google Doc, aloud: clarify, example, brute force and its cost, better idea and its cost, code, test by hand. No AI, no autocomplete." if t["problems"] else ""
@@ -262,7 +269,8 @@ def build_track(kind, t, pp_titles):
     if t.get("lesson"):
         more = '<p class="more">More time today? Open <a href="%s">Lesson %d: %s</a> for the full version: the animated lab, do and do not, and more problems.</p>' % (
             lesson_file(t["lesson"]), t["lesson"], E(plan.DAYS[t["lesson"] - 1]["title"]))
-    meta = ['<span>%s</span>' % sprint_date(n).strftime("%a %-d %b")] if kind == "sprint" else []
+    pos = SCHED_POS.get((kind, n))
+    meta = ['<span>Plan day %d of %d &middot; %s</span>' % (pos, len(plan.SCHEDULE), sched_date(pos).strftime("%a %-d %b"))] if pos else []
     meta.append("<span>30 minutes</span>")
     label = tr["label"] % n
     body = ['<p class="crumb"><a href="index.html">Plan</a> / %s / Day %d of %d</p>' % (tr["name"], n, total),
@@ -272,11 +280,14 @@ def build_track(kind, t, pp_titles):
     for i, (name, how2, inner) in enumerate(steps, 1):
         body.append('<section class="step"><h2><span class="num">%d</span>%s</h2>%s%s</section>' % (i, E(name), '<p class="how">%s</p>' % how2 if how2 else "", inner))
     body.append('<p class="close">Stuck or wrong? One line in the <a href="log.html">mistake log</a>.</p>' + more)
-    prev = '<a href="%s">&larr; Day %d</a>' % (tfile(kind, n - 1), n - 1) if n > 1 else "<span></span>"
-    if n < total:
-        nxt = '<a href="%s">Day %d &rarr;</a>' % (tfile(kind, n + 1), n + 1)
+    if pos:
+        pk = plan.SCHEDULE[pos - 2] if pos > 1 else None
+        nk = plan.SCHEDULE[pos] if pos < len(plan.SCHEDULE) else None
+        prev = '<a href="%s">&larr; Plan day %d</a>' % (tfile(*pk), pos - 1) if pk else "<span></span>"
+        nxt = '<a href="%s">Plan day %d &rarr;</a>' % (tfile(*nk), pos + 1) if nk else '<a href="index.html#interview">Interview day &rarr;</a>'
     else:
-        nxt = '<a href="index.html#interview">Interview day &rarr;</a>' if kind == "sprint" else '<a href="index.html">Back to the plan</a>'
+        prev = '<a href="%s">&larr; Day %d</a>' % (tfile(kind, n - 1), n - 1) if n > 1 else "<span></span>"
+        nxt = '<a href="%s">Day %d &rarr;</a>' % (tfile(kind, n + 1), n + 1) if n < total else '<a href="index.html">Back to the plan</a>'
     key = tr["key"] % n
     body.append('<div class="finish"><button type="button" class="btn" id="daydone" data-day="%s" data-label="%s">Mark %s as done</button><div class="pn">%s%s</div></div>' % (key, label, label, prev, nxt))
     page(tfile(kind, n), "%s: %s" % (label, t["title"]), '<article class="day">%s</article>' % "".join(body), cur="index.html", desc=t["goal"])
@@ -291,11 +302,19 @@ def track_kind_text(t):
 
 
 def build_home():
+    items_of = {"sprint": plan.SPRINT, "dsoop": plan.DSOOP}
+    schrows = []
+    for i, (k, n) in enumerate(plan.SCHEDULE, 1):
+        t = items_of[k][n - 1]
+        schrows.append('<li><a class="dayrow" href="%s" data-day="%s" data-n="%d"><span class="tick" aria-hidden="true"></span><span class="dn">Day %d</span>'
+                       '<span class="dt"><b>%s</b><span>%s &middot; 30 min &middot; %s</span></span></a></li>' % (
+                           tfile(k, n), TRACKS[k]["key"] % n, i, i, E(t["title"]), sched_date(i).strftime("%a %-d %b"), track_kind_text(t)))
+    extra = ", ".join('<a href="%s">%s</a>' % (tfile(k, n), E(items_of[k][n - 1]["title"])) for k, n in plan.SCHEDULE_EXTRA)
     srows = []
     for t in plan.SPRINT:
-        srows.append('<li><a class="dayrow" href="%s" data-day="S%d" data-n="%d"><span class="tick" aria-hidden="true"></span><span class="dn">Day %d</span>'
-                     '<span class="dt"><b>%s</b><span>%s &middot; 30 min &middot; %s</span></span></a></li>' % (
-                         tfile("sprint", t["n"]), t["n"], t["n"], t["n"], E(t["title"]), sprint_date(t["n"]).strftime("%a %-d %b"), track_kind_text(t)))
+        srows.append('<li><a class="dayrow lessonrow" href="%s" data-day="S%d"><span class="tick" aria-hidden="true"></span><span class="dn">S%d</span>'
+                     '<span class="dt"><b>%s</b><span>30 min &middot; %s</span></span></a></li>' % (
+                         tfile("sprint", t["n"]), t["n"], t["n"], E(t["title"]), track_kind_text(t)))
     arows = []
     for t in plan.DSOOP:
         arows.append('<li><a class="dayrow lessonrow" href="%s" data-day="A%d"><span class="tick" aria-hidden="true"></span><span class="dn">A%d</span>'
@@ -313,42 +332,47 @@ def build_home():
         lessons.append('<h3>%s</h3><ol class="days">%s</ol>' % (E(name), items))
     iv = datetime.date(*plan.INTERVIEW)
     stretch = ", ".join('<a href="%s">Lesson %d (%s)</a>' % (lesson_file(x), x, E(plan.DAYS[x - 1]["title"])) for x in plan.STRETCH)
+    t1, t2 = plan.INTERVIEW_TIMES
     body = '''
 <section class="hero">
 <p class="eyebrow">Python &middot; 30 minutes a day &middot; aimed at the Google L4 coding rounds</p>
-<h1>The 10-day sprint to Round 1</h1>
-<p class="countdown">%d days, %s to %s &middot; <a href="#interview">Round 1 on %s</a></p>
-<p class="lead">One short page a day: a few minutes of video, then one or two problems or a Googleyness task. Press the button; it always opens your next day.</p>
+<h1>Your plan to Round 1</h1>
+<p class="countdown">%d days of 30 minutes, %s to %s &middot; <a href="#interview">Round 1 on %s</a></p>
+<p class="lead">One short page a day: a few minutes of video, then one or two problems, a data-structure or OOP session, or a Googleyness task. Press the button; it always opens your next day.</p>
 <div class="cta"><a class="btn big" id="continue" href="%s">Start Day 1: %s</a><span id="prog" class="muted">0 of %d days done</span></div>
 <div class="pbar"><span id="pbar"></span></div>
 </section>
 <section class="how">
 <div class="facts">
-<div><b>Watch</b><span>The shortest good video on the topic, usually 3 to 12 minutes.</span></div>
+<div><b>Watch</b><span>The shortest good video on the topic, usually 3 to 15 minutes.</span></div>
 <div><b>Do</b><span>The rest of the 30 minutes: solve aloud in a Google Doc, with a hint if stuck.</span></div>
-<div><b>More time?</b><span>Each day links to its full lesson: the animated lab, do and do not, more problems.</span></div>
+<div><b>More time?</b><span>Each day links to its full lesson. Also: %s.</span></div>
 <div><b>Three rules</b><span>No AI and no autocomplete. Solve in a Google Doc. Test by hand before you run.</span></div>
 </div>
 </section>
-<section class="week"><h2>Your 10 days</h2><ol class="days">%s</ol></section>
-<section class="week" id="dsoop">
-<h2>Add-on: data structures and OOP (7 &times; 30 min)</h2>
-<p class="muted">How each Python structure works inside, and how to design a small class: the two things a 2026 Google L4 candidate said mattered most. Do these after the sprint, before your new interview date. Reference pages: <a href="ds.html">Data structures</a> and <a href="oop.html">OOP</a>.</p>
-<ol class="days">%s</ol>
-</section>
+<section class="week"><h2>Your %d days</h2><ol class="days">%s</ol></section>
 <section class="honest">
-<h2>What 10 days of 30 minutes can and cannot do</h2>
-<p>About 5 hours in total, aimed only at Round 1. It covers the most-reported Round 1 types once: hash tables, grid BFS, BFS from many starts, design-a-class over a time window, intervals with a heap, and binary search, plus two Googleyness sessions, a mock at the real time and a tech check. It skips sliding window, stacks, trees, linked lists, Dijkstra, union-find, tries and DP, and it does not build speed. If any day gives you more than 30 minutes, add these full lessons in order: %s.</p>
+<h2>What 15 days of 30 minutes can and cannot do</h2>
+<p>About 7.5 hours, aimed at Round 1. It covers the most-reported Round 1 types once (hash tables, grid BFS, BFS from many starts, design-a-class, intervals with a heap, binary search), how Python's data structures work inside, OOP for design-a-class rounds with the text editor a 2026 candidate got, two Googleyness sessions, a mock at your interview time and a tech check. It skips sliding window, stacks, trees, linked lists, Dijkstra, union-find, tries and DP, and it does not build speed. If any day gives you more time, add these full lessons in order: %s.</p>
 </section>
 <section class="iday" id="interview">
 <h2>Interview day: %s</h2>
 <ul>
-<li><b>3:15 PM IST: coding</b>, 45 minutes, on Google Meet with a shared interview document.</li>
-<li><b>4:15 PM IST: second interview</b>, 45 minutes. Round 1 is one coding and one Googleyness and Leadership interview.</li>
+<li><b>%s IST: coding</b>, 45 minutes, on Google Meet with a shared interview document.</li>
+<li><b>%s IST: second interview</b>, 45 minutes, no document. Round 1 is one coding and one Googleyness and Leadership interview.</li>
 <li>Join no more than 5 minutes early. Laptop, headphones, a quiet room, other Google accounts logged out.</li>
 <li>Up to two extra Googlers may join to shadow. That is normal.</li>
 <li>Round 2 (two more coding interviews) comes later. Predicted problems R2-1 to R2-6 are for the gap.</li>
 </ul>
+</section>
+<section class="week" id="sprint">
+<h2>Sessions used by the plan</h2>
+<p class="muted">The same pages as above, by set. Ticks are shared with your plan.</p>
+<h3>Round 1 sprint (10 sessions)</h3>
+<ol class="days">%s</ol>
+<h3 id="dsoop">Data structures and OOP (7 sessions)</h3>
+<p class="muted">Reference pages: <a href="ds.html">Data structures</a> and <a href="oop.html">OOP</a>.</p>
+<ol class="days">%s</ol>
 </section>
 <section class="week" id="course">
 <h2>The 19-day course (30 minutes a day, for later)</h2>
@@ -372,9 +396,10 @@ def build_home():
 <li><a href="python.html"><b>Python cheat sheet</b><span>The small part of Python that coding rounds need.</span></a></li>
 <li><a href="log.html"><b>Mistake log</b><span>Your misses and re-solve ticks, and moving progress to another device.</span></a></li>
 </ul>
-</section>''' % (len(plan.SPRINT), sprint_date(1).strftime("%a %-d %b"), sprint_date(len(plan.SPRINT)).strftime("%a %-d %b"), iv.strftime("%a %-d %b"),
-       tfile("sprint", 1), E(plan.SPRINT[0]["title"]), len(plan.SPRINT), "".join(srows), "".join(arows), stretch, iv.strftime("%a %-d %b %Y"), "".join(crows), "".join(lessons))
-    page("index.html", "10-day sprint", body, desc="Learn data structures and algorithms in Python in 30 minutes a day, aimed at the Google L4 coding rounds.")
+</section>''' % (len(plan.SCHEDULE), sched_date(1).strftime("%a %-d %b"), sched_date(len(plan.SCHEDULE)).strftime("%a %-d %b"), iv.strftime("%a %-d %b"),
+       tfile(*plan.SCHEDULE[0]), E(items_of[plan.SCHEDULE[0][0]][plan.SCHEDULE[0][1] - 1]["title"]), len(plan.SCHEDULE), extra,
+       len(plan.SCHEDULE), "".join(schrows), stretch, iv.strftime("%a %-d %b %Y"), t1, t2, "".join(srows), "".join(arows), "".join(crows), "".join(lessons))
+    page("index.html", "Plan to Round 1", body, desc="Learn data structures and algorithms in Python in 30 minutes a day, aimed at the Google L4 coding rounds.")
 
 
 def build_topics():

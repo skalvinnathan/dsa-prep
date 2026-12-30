@@ -7,7 +7,14 @@ kind: "short" = a working day (about 90 minutes), "long" = a day off (about 4 ho
 
 START = (2026, 12, 17)   # Original start of the 19-day course (now shown without dates). Round 1 is Tue 5 Jan 2027.
 SPRINT_START = (2026, 12, 26)   # Day 1 of the 10-day sprint.
-INTERVIEW = (2027, 1, 5)
+INTERVIEW = (2027, 1, 19)   # moved from 5 Jan (rescheduled on 30 Dec)
+INTERVIEW_TIMES = ("2:00 PM", "3:00 PM")   # coding (with a shared document), then Googleyness and Leadership
+
+# ---- Your plan to Round 1: one 30-minute page a day, Mon 4 Jan to Mon 18 Jan. Each entry points to an existing page.
+SCHEDULE_START = (2027, 1, 4)
+SCHEDULE = [("sprint", 1), ("dsoop", 1), ("dsoop", 2), ("sprint", 2), ("sprint", 3), ("sprint", 4), ("dsoop", 5),
+            ("sprint", 5), ("dsoop", 6), ("sprint", 6), ("sprint", 7), ("dsoop", 7), ("sprint", 8), ("sprint", 9), ("sprint", 10)]
+SCHEDULE_EXTRA = [("dsoop", 3), ("dsoop", 4)]   # if a day gives you more than 30 minutes
 
 UNITS = [
     dict(n=1, kind="short", title="Python and Big-O",
@@ -395,9 +402,9 @@ TRACK = [
                 "Answer G9 (a release with a harmful bug) aloud: facts first, who is affected, options, who decides (10 minutes).",
                 "Say \"Why Google?\" in 60 seconds, and pick two real questions you will ask the interviewer (10 minutes)."]),
     dict(n=17, title="Mini mock at the real time", watch=[], lesson=None, template=None,
-         goal="One fresh problem at 3:15 PM, aloud, in a Google Doc, with a timer.",
+         goal="One fresh problem at your interview time, aloud, in a Google Doc, with a timer.",
          problems=[], mock_problem=(973, "K Closest Points to Origin", "k-closest-points-to-origin"),
-         tasks=["At 3:15 PM, sit where you will sit on the interview day, with the same laptop and headphones.",
+         tasks=["At your interview time, sit where you will sit on the interview day, with the same laptop and headphones.",
                 "Solve the problem below in a Google Doc, aloud, in 30 minutes. Record yourself on your phone. Do not look at it before you start.",
                 "Later, listen to 2 minutes of the recording. Count silences longer than 30 seconds and unfinished sentences."]),
     dict(n=18, title="Repair", watch=[], lesson=None, template=None,
@@ -455,9 +462,9 @@ SPRINT = [
                 "Say each aloud on a 90-second timer (8 minutes).",
                 "Say \"Why Google?\" in 60 seconds, and pick two real questions to ask the interviewer at the end (10 minutes)."]),
     dict(n=9, title="Mini mock at the real time", watch=[], lesson=None, template=None,
-         goal="Solve a Google-style problem at 3:15 PM, aloud, in a Google Doc, against a timer.",
+         goal="Solve a Google-style problem at 2:00 PM, your interview time, aloud, in a Google Doc, against a timer.",
          problems=[], predicted=["R1-1"],
-         tasks=["At 3:15 PM, sit where you will sit on Tuesday, with the same laptop and headphones. Record yourself on your phone.",
+         tasks=["At 2:00 PM, sit where you will sit on interview day, with the same laptop and headphones. Record yourself on your phone.",
                 "Open predicted problem R1-1. Read only the prompt. 25-minute timer. In a Google Doc, aloud: clarifying questions, brute force and its cost, the better idea, code, test by hand.",
                 "Then open the hints and solution and compare (5 minutes). Listen to 2 minutes of your recording: count silences longer than 30 seconds."]),
     dict(n=10, title="Light day and tech check", watch=[], lesson=None, template=None,
