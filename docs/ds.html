@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data structures in Python: how they work inside | DSA Prep</title><meta name="description" content="How each Python data structure works inside, its costs and memory, and when to choose it."><link rel="stylesheet" href="assets/site.css"></head><body><header class="top"><a class="brand" href="index.html">DSA Prep</a><nav aria-label="Site"><a href="index.html">Plan</a><a href="lab/">Visual lab</a><a href="problems.html">Predicted problems</a><a href="interview.html">The interview</a><a href="googleyness.html">Googleyness</a><a href="topics.html">All topics</a><a href="ds.html" class="cur" aria-current="page">DS &amp; OOP</a><a href="python.html">Python</a><a href="log.html">Mistake log</a></nav></header><main><nav class="sub" aria-label="The interview"><a href="ds.html" class="cur" aria-current="page">Data structures</a><a href="oop.html">OOP</a></nav><article class="md" data-page="ds"><h1 id="data-structures-in-python-how-they-work-inside">Data structures in Python: how they work inside</h1>
+
+<p>Interviewers ask "why this structure?" and "what does it cost in memory?". This page tells you what each Python structure really is underneath, what each operation costs, and when to choose it. Read one section at a time.</p>
+
+<h2 id="how-to-talk-about-a-choice-in-the-interview">How to talk about a choice in the interview</h2>
+
+<p>Say three things, in this order:</p>
+
+<ol>
+<li><strong>What I need:</strong> "I need to look up a client by id many times."</li>
+<li><strong>What I pick and why:</strong> "A dict, because lookup is O(1) on average. A list would be O(n) per lookup."</li>
+<li><strong>What it costs:</strong> "It uses O(n) extra memory, one entry per client. If memory were tight, I could sort the ids once and binary search instead: O(log n) per lookup and no extra memory."</li>
+</ol>
+
+<p>The third sentence is the one most candidates forget. It shows you know the trade-off.</p>
+
+<h2 id="list-a-dynamic-array">list: a dynamic array</h2>
+
+<p><strong>Inside:</strong> one block of memory holding pointers to your items, side by side. Python keeps some spare room at the end. When the room runs out, it allocates a bigger block and copies everything over. Because the block grows by a share of its size each time, copies are rare, so <code>append</code> is O(1) on average ("amortised").</p>
+
+<div class="tw"><table>
+<thead>
+<tr>
+  <th>Operation</th>
+  <th>Cost</th>
+  <th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>a[i]</code>, <code>a[i] = x</code></td>
+  <td>O(1)</td>
+  <td>The address is start + i</td>
+</tr>
+<tr>
+  <td><code>a.append(x)</code>, <code>a.pop()</code></td>
+  <td>O(1) amortised</td>
+  <td>Works at the end, nothing moves</td>
+</tr>
+<tr>
+  <td><code>a.insert(0, x)</code>, <code>a.pop(0)</code></td>
+  <td>O(n)</td>
+  <td>Every other item shifts one place</td>
+</tr>
+<tr>
+  <td><code>x in a</code>, <code>a.index(x)</code></td>
+  <td>O(n)</td>
+  <td>Looks at items one by one</td>
+</tr>
+<tr>
+  <td><code>a[i:j]</code></td>
+  <td>O(j - i)</td>
+  <td>Makes a new list</td>
+</tr>
+<tr>
+  <td><code>a.sort()</code></td>
+  <td>O(n log n)</td>
+  <td>Timsort, stable</td>
+</tr>
+</tbody>
+</table></div>
+
+<p><strong>Memory:</strong> about 8 bytes per slot for the pointer, plus each item's own object.</p>
+
+<p><strong>Choose it when</strong> you need order, index access, or a stack (append and pop at the end).
+<strong>Avoid it when</strong> you remove from the front (use <code>deque</code>) or test membership many times (use a <code>set</code>).</p>
+
+<p><details><summary>Check yourself: why is a BFS with list.pop(0) slow?</summary><p>pop(0) shifts every remaining item, so it is O(n) per pop and O(n squared) for the whole BFS. A deque's popleft is O(1).</p></details></p>
+
+<h2 id="str-and-tuple-arrays-that-cannot-change">str and tuple: arrays that cannot change</h2>
+
+<p><strong>Inside:</strong> like a list, but fixed once created ("immutable").</p>
+
+<ul>
+<li><code>s += "x"</code> builds a new string each time, so a loop of <code>+=</code> can cost O(n squared). Collect pieces in a list and call <code>"".join(parts)</code> once: O(n).</li>
+<li><code>s[i]</code> is O(1). <code>s[a:b]</code> copies, O(b - a).</li>
+<li>A tuple is a fixed list. It uses a little less memory, and because it cannot change it is <strong>hashable</strong>, so it can be a dict key or go in a set: <code>seen.add((row, col))</code>.</li>
+</ul>
+
+<p><details><summary>Check yourself: can a list be a dict key?</summary><p>No. A list can change, so its hash could change. Use a tuple, for example tuple(sorted(word)) as the key in Group Anagrams.</p></details></p>
+
+<h2 id="dict-a-hash-table">dict: a hash table</h2>
+
+<p><strong>Inside:</strong> Python turns each key into a number with <code>hash(key)</code>, and uses that number to choose a slot in a table. To find a key, it computes the hash and jumps straight to the slot. When two keys want the same slot (a "collision"), Python probes other slots. The table is kept at most about two-thirds full, and grows (and re-inserts everything) when it fills, so inserts are O(1) on average. Since Python 3.7 a dict also remembers insertion order.</p>
+
+<div class="tw"><table>
+<thead>
+<tr>
+  <th>Operation</th>
+  <th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>d[k]</code>, <code>d[k] = v</code>, <code>k in d</code>, <code>del d[k]</code></td>
+  <td>O(1) on average, O(n) in the worst case (many collisions)</td>
+</tr>
+<tr>
+  <td><code>d.get(k, default)</code></td>
+  <td>O(1) average</td>
+</tr>
+<tr>
+  <td>Loop over keys or items</td>
+  <td>O(n)</td>
+</tr>
+</tbody>
+</table></div>
+
+<p><strong>Memory:</strong> several times more than a list with the same items, because of the empty slots and the stored hashes.</p>
+
+<p><strong>Keys must be hashable:</strong> numbers, strings, tuples of hashable things. Not lists, sets or dicts.</p>
+
+<p><strong>Choose it when</strong> you hear "count", "seen before", "group by", "find the partner", "map id to something".</p>
+
+<p><details><summary>Check yourself: what is the worst case of a dict lookup, and when does it happen?</summary><p>O(n), when many keys collide into the same slots. With normal keys it does not happen in practice, so say "O(1) on average".</p></details></p>
+
+<h2 id="set-a-hash-table-without-values">set: a hash table without values</h2>
+
+<p>Same as a dict, but it only stores keys. <code>x in s</code>, <code>s.add(x)</code>, <code>s.discard(x)</code> are O(1) on average. No order, no duplicates. Set operations: <code>a &amp; b</code> (both), <code>a | b</code> (either), <code>a - b</code> (in a, not in b).</p>
+
+<p><strong>Choose it when</strong> you only need "have I seen this?", for example the visited set in BFS and DFS.</p>
+
+<h2 id="collectionsdeque-a-double-ended-queue">collections.deque: a double-ended queue</h2>
+
+<p><strong>Inside:</strong> a chain of small fixed-size blocks linked in both directions. Adding or removing at either end only touches the end block.</p>
+
+<div class="tw"><table>
+<thead>
+<tr>
+  <th>Operation</th>
+  <th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>append</code>, <code>appendleft</code>, <code>pop</code>, <code>popleft</code></td>
+  <td>O(1)</td>
+</tr>
+<tr>
+  <td><code>q[0]</code>, <code>q[-1]</code></td>
+  <td>O(1)</td>
+</tr>
+<tr>
+  <td><code>q[i]</code> in the middle</td>
+  <td>O(n)</td>
+</tr>
+</tbody>
+</table></div>
+
+<p><strong>Choose it when</strong> you need a queue (BFS) or a sliding window where old items leave from the left.</p>
+
+<h2 id="heapq-a-binary-heap-inside-a-list">heapq: a binary heap inside a list</h2>
+
+<p><strong>Inside:</strong> a normal list arranged as a tree: the children of position i sit at 2i + 1 and 2i + 2. The rule is that every parent is smaller than or equal to its children, so the smallest item is always <code>heap[0]</code>. Push adds at the end and swaps it up; pop takes the top, moves the last item to the top and swaps it down. Each swap path is the height of the tree, which is log n.</p>
+
+<div class="tw"><table>
+<thead>
+<tr>
+  <th>Operation</th>
+  <th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>heap[0]</code> (look at the smallest)</td>
+  <td>O(1)</td>
+</tr>
+<tr>
+  <td><code>heappush</code>, <code>heappop</code></td>
+  <td>O(log n)</td>
+</tr>
+<tr>
+  <td><code>heapify(list)</code></td>
+  <td>O(n)</td>
+</tr>
+<tr>
+  <td>Find or remove an item that is not on top</td>
+  <td>O(n)</td>
+</tr>
+</tbody>
+</table></div>
+
+<ul>
+<li>Python's heap is a <strong>min-heap</strong> only. For a max-heap, push negative numbers.</li>
+<li>Push tuples to sort by a priority: <code>(distance, node)</code>.</li>
+<li>There is no "decrease key". Push the new, better entry and skip old entries when they come out (this is what Dijkstra does).</li>
+</ul>
+
+<p><strong>Choose it when</strong> you repeatedly need the smallest (or largest) item: the k largest, merging sorted lists, meeting rooms, Dijkstra.</p>
+
+<h2 id="ordereddict-a-dict-that-tracks-order-of-use">OrderedDict: a dict that tracks order of use</h2>
+
+<p><strong>Inside:</strong> a dict plus a doubly linked list of keys. <code>move_to_end(k)</code> and <code>popitem(last=False)</code> are O(1), which is exactly what an LRU cache needs. Be ready to explain that you could build the same thing yourself with a dict and your own doubly linked list.</p>
+
+<h2 id="bisect-binary-search-on-a-sorted-list">bisect: binary search on a sorted list</h2>
+
+<p><code>bisect_left(a, x)</code> and <code>bisect_right(a, x)</code> find the position in O(log n). <code>insort(a, x)</code> finds the position in O(log n) but then shifts items, so the insert is O(n).</p>
+
+<p><strong>Choose it when</strong> the data is sorted and changes rarely, for example timestamps that only grow (Time Based Key-Value Store).</p>
+
+<h2 id="there-is-no-balanced-binary-search-tree-in-pythons-standard-library">There is no balanced binary search tree in Python's standard library</h2>
+
+<p>Java has <code>TreeMap</code> and C++ has <code>std::map</code>. Python does not. If a problem needs "sorted, and changes often" (for example the k-th smallest of a changing set), say so, and use one of:</p>
+
+<ul>
+<li>a heap, with lazy deletion of stale entries</li>
+<li><code>bisect</code> on a sorted list, if the number of changes is small</li>
+<li>ask the interviewer whether you may assume a sorted container exists (the third-party <code>sortedcontainers</code> library is not built in)</li>
+</ul>
+
+<h2 id="linked-list-nodes-and-pointers-you-write-yourself">Linked list: nodes and pointers you write yourself</h2>
+
+<p><strong>Inside:</strong> separate node objects, each holding a value and a pointer to the next node. Insert or delete next to a node you already hold is O(1); reaching position i is O(n). In Python each node is a full object, so a linked list uses far more memory than a list. You build one mainly because the problem gives you one, or for an LRU cache.</p>
+
+<h2 id="graphs-two-ways-to-store-them">Graphs: two ways to store them</h2>
+
+<div class="tw"><table>
+<thead>
+<tr>
+  <th></th>
+  <th>Adjacency list (<code>dict</code> of lists)</th>
+  <th>Adjacency matrix (list of lists)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Memory</td>
+  <td>O(V + E)</td>
+  <td>O(V squared)</td>
+</tr>
+<tr>
+  <td>"Is there an edge u to v?"</td>
+  <td>O(degree of u)</td>
+  <td>O(1)</td>
+</tr>
+<tr>
+  <td>Loop over neighbours</td>
+  <td>O(degree)</td>
+  <td>O(V)</td>
+</tr>
+<tr>
+  <td>Use when</td>
+  <td>Most problems: sparse graphs</td>
+  <td>Small, dense graphs</td>
+</tr>
+</tbody>
+</table></div>
+
+<p>A grid is already a graph: the neighbours of <code>(r, c)</code> are the four cells around it, so you do not need to build anything.</p>
+
+<h2 id="recursion-has-a-limit">Recursion has a limit</h2>
+
+<p>Python stops at about 1,000 nested calls by default (<code>RecursionError</code>). A DFS on a 1,000 by 1,000 grid can go far deeper than that. Say it out loud and either use an explicit stack (iterative DFS) or BFS. <code>sys.setrecursionlimit</code> exists, but a very deep recursion can still crash the interpreter.</p>
+
+<h2 id="integers-do-not-overflow">Integers do not overflow</h2>
+
+<p>Python integers grow as big as needed, so you never get overflow. If the interviewer asks about Java or C++, mention that there you would use a 64-bit type or take a modulo.</p>
+
+<h2 id="which-structure-a-quick-table">Which structure? A quick table</h2>
+
+<div class="tw"><table>
+<thead>
+<tr>
+  <th>You hear</th>
+  <th>Reach for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>"seen before", "count", "group", "partner"</td>
+  <td>dict or set</td>
+</tr>
+<tr>
+  <td>"in order of arrival", "level by level", "shortest steps"</td>
+  <td>deque (BFS)</td>
+</tr>
+<tr>
+  <td>"most recent unfinished", "matching brackets", "undo"</td>
+  <td>list as a stack</td>
+</tr>
+<tr>
+  <td>"smallest / largest right now", "top k", "next to finish"</td>
+  <td>heapq</td>
+</tr>
+<tr>
+  <td>"sorted", "first time that works"</td>
+  <td>binary search (bisect)</td>
+</tr>
+<tr>
+  <td>"least recently used"</td>
+  <td>OrderedDict, or dict plus doubly linked list</td>
+</tr>
+<tr>
+  <td>"groups that merge", "connected?"</td>
+  <td>union-find, or BFS/DFS</td>
+</tr>
+<tr>
+  <td>"words with this prefix"</td>
+  <td>trie (dict of dicts)</td>
+</tr>
+</tbody>
+</table></div>
+</article></main><footer><p>Free study notes. Problem links go to LeetCode; videos belong to their creators. Progress is saved in this browser only.</p></footer><script src="assets/site.js"></script></body></html>

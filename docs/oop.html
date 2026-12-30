@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OOP for coding interviews | DSA Prep</title><meta name="description" content="OOP in Python for design-a-class interview rounds, with tested worked examples."><link rel="stylesheet" href="assets/site.css"></head><body><header class="top"><a class="brand" href="index.html">DSA Prep</a><nav aria-label="Site"><a href="index.html">Plan</a><a href="lab/">Visual lab</a><a href="problems.html">Predicted problems</a><a href="interview.html">The interview</a><a href="googleyness.html">Googleyness</a><a href="topics.html">All topics</a><a href="ds.html" class="cur" aria-current="page">DS &amp; OOP</a><a href="python.html">Python</a><a href="log.html">Mistake log</a></nav></header><main><nav class="sub" aria-label="The interview"><a href="ds.html">Data structures</a><a href="oop.html" class="cur" aria-current="page">OOP</a></nav><article class="md" data-page="oop"><h1 id="oop-for-coding-interviews">OOP for coding interviews</h1>
+
+<p>Many Google coding rounds ask you to <strong>design a small class</strong>: a text editor, a bank, browser history, a counter over a time window. They grade the data structure you choose, the cost of each method, and clean code. This page covers the Python you need for that, the method to follow in the room, and three worked examples you can type and run.</p>
+
+<h2 id="a-class-in-python">A class in Python</h2>
+
+<div class="codehilite">
+<pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Counter</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>     <span class="c1"># runs when you write Counter()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">=</span> <span class="n">start</span>           <span class="c1"># state lives on self</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>              <span class="c1"># a method: always takes self first</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">count</span> <span class="o">+=</span> <span class="n">n</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">count</span>
+
+
+<span class="n">c</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">()</span>
+<span class="n">c</span><span class="o">.</span><span class="n">add</span><span class="p">()</span>
+<span class="n">c</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">c</span><span class="o">.</span><span class="n">count</span> <span class="o">==</span> <span class="mi">6</span>
+</code></pre>
+</div>
+
+<ul>
+<li><code>__init__</code> sets up the state. <code>self</code> is the object itself.</li>
+<li>Every method takes <code>self</code> first. Inside, reach state with <code>self.name</code>.</li>
+<li>Call it as <code>Counter()</code>, never <code>Counter.__init__()</code>.</li>
+</ul>
+
+<h2 id="the-trap-a-mutable-default-argument">The trap: a mutable default argument</h2>
+
+<div class="codehilite">
+<pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Basket</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">items</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>  <span class="c1"># never write items=[]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">items</span> <span class="o">=</span> <span class="n">items</span> <span class="k">if</span> <span class="n">items</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">[]</span>
+
+
+<span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">Basket</span><span class="p">(),</span> <span class="n">Basket</span><span class="p">()</span>
+<span class="n">a</span><span class="o">.</span><span class="n">items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"apple"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">b</span><span class="o">.</span><span class="n">items</span> <span class="o">==</span> <span class="p">[]</span>                 <span class="c1"># with items=[] both would share one list</span>
+</code></pre>
+</div>
+
+<p>A default like <code>[]</code> is created once and shared by every object. Use <code>None</code> and make a new list inside.</p>
+
+<h2 id="instance-attributes-and-class-attributes">Instance attributes and class attributes</h2>
+
+<div class="codehilite">
+<pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Account</span><span class="p">:</span>
+    <span class="n">bank_name</span> <span class="o">=</span> <span class="s2">"Demo Bank"</span>          <span class="c1"># class attribute: shared by all accounts</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">owner</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">owner</span> <span class="o">=</span> <span class="n">owner</span>           <span class="c1"># instance attribute: one per account</span>
+
+
+<span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">Account</span><span class="p">(</span><span class="s2">"asha"</span><span class="p">),</span> <span class="n">Account</span><span class="p">(</span><span class="s2">"ravi"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">x</span><span class="o">.</span><span class="n">bank_name</span> <span class="o">==</span> <span class="n">y</span><span class="o">.</span><span class="n">bank_name</span> <span class="ow">and</span> <span class="n">x</span><span class="o">.</span><span class="n">owner</span> <span class="o">!=</span> <span class="n">y</span><span class="o">.</span><span class="n">owner</span>
+</code></pre>
+</div>
+
+<p>Keep changing data on <code>self</code>. Use class attributes only for constants.</p>
+
+<h2 id="dataclass-less-typing-for-data-holders">dataclass: less typing for data holders</h2>
+
+<div class="codehilite">
+<pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Order</span><span class="p">:</span>
+    <span class="n">order_id</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="n">items</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>   <span class="c1"># the safe way to default to a new list</span>
+    <span class="n">paid</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>
+
+
+<span class="n">o</span> <span class="o">=</span> <span class="n">Order</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span>
+<span class="n">o</span><span class="o">.</span><span class="n">items</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"pen"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">o</span> <span class="o">==</span> <span class="n">Order</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="p">[</span><span class="s2">"pen"</span><span class="p">],</span> <span class="kc">False</span><span class="p">)</span>            <span class="c1"># __init__, __eq__ and __repr__ are written for you</span>
+</code></pre>
+</div>
+
+<p>Use it for small records inside your design (an order, a meeting, a request). It writes <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> for you.</p>
+
+<h2 id="keep-the-inside-private">Keep the inside private</h2>
+
+<div class="codehilite">
+<pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Wallet</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_balance</span> <span class="o">=</span> <span class="mi">0</span>            <span class="c1"># leading underscore: "internal, do not touch"</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">balance</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>               <span class="c1"># read it like an attribute: w.balance</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_balance</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">deposit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">amount</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">amount</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"amount must be positive"</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_balance</span> <span class="o">+=</span> <span class="n">amount</span>
+
+
+<span class="n">w</span> <span class="o">=</span> <span class="n">Wallet</span><span class="p">()</span>
+<span class="n">w</span><span class="o">.</span><span class="n">deposit</span><span class="p">(</span><span class="mi">50</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">w</span><span class="o">.</span><span class="n">balance</span> <span class="o">==</span> <span class="mi">50</span>
+</code></pre>
+</div>
+
+<ul>
+<li>Python has no true private fields. A leading <code>_</code> tells readers "internal".</li>
+<li><code>@property</code> gives read access without letting callers change the value directly.</li>
+<li>Raise <code>ValueError</code> for bad input, but first ask the interviewer whether you should validate input at all.</li>
+</ul>
+
+<h2 id="composition-first-inheritance-when-it-really-is-a-kind-of">Composition first, inheritance when it really is "a kind of"</h2>
+
+<div class="codehilite">
+<pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Shape</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>                    <span class="c1"># an interface: says what every shape must do</span>
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">area</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="o">...</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Rect</span><span class="p">(</span><span class="n">Shape</span><span class="p">):</span>                   <span class="c1"># inheritance: a Rect IS a Shape</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">w</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">h</span> <span class="o">=</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">area</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">w</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">h</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Square</span><span class="p">(</span><span class="n">Shape</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">side</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">side</span> <span class="o">=</span> <span class="n">side</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">area</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">side</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">side</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">Canvas</span><span class="p">:</span>                        <span class="c1"># composition: a Canvas HAS shapes</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">shapes</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">add</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">shape</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">shapes</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">total_area</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">area</span><span class="p">()</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">shapes</span><span class="p">)</span>   <span class="c1"># polymorphism: each shape knows its own area</span>
+
+
+<span class="n">cv</span> <span class="o">=</span> <span class="n">Canvas</span><span class="p">()</span>
+<span class="n">cv</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">Rect</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="n">cv</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">Square</span><span class="p">(</span><span class="mi">2</span><span class="p">))</span>
+<span class="k">assert</span> <span class="n">cv</span><span class="o">.</span><span class="n">total_area</span><span class="p">()</span> <span class="o">==</span> <span class="mi">10</span>
+</code></pre>
+</div>
+
+<ul>
+<li><strong>Inheritance</strong> ("is a"): use it when the child really is a kind of the parent and shares its interface.</li>
+<li><strong>Composition</strong> ("has a"): put objects inside other objects. It is usually simpler and easier to change. Prefer it.</li>
+<li><strong>Polymorphism:</strong> <code>total_area</code> calls <code>area()</code> without knowing which shape it has.</li>
+<li><code>ABC</code> with <code>@abstractmethod</code> stops anyone creating a <code>Shape()</code> that has no area.</li>
+</ul>
+
+<h2 id="the-design-a-class-round-seven-steps">The design-a-class round: seven steps</h2>
+
+<ol>
+<li><strong>Agree the API.</strong> Write the method names, inputs and return values in the doc. Ask what happens on bad input (an unknown account, more steps than history).</li>
+<li><strong>Choose the state.</strong> Which fields does the object hold, and which data structure is each one? Say why, and say the memory cost.</li>
+<li><strong>State the rules that must always hold</strong> ("cursor is between 0 and length", "balance never goes negative").</li>
+<li><strong>Say the cost of each method</strong> before you code. Aim for O(1) or O(log n) for the frequent ones.</li>
+<li><strong>Write the code</strong>, one method at a time, saying what each does.</li>
+<li><strong>Test with a sequence of calls</strong>, writing the expected result next to each.</li>
+<li><strong>Follow-ups:</strong> what if there are a million users, or many threads? Answer honestly and briefly; for threads, "I would put a lock around the methods that change state".</li>
+</ol>
+
+<h2 id="worked-example-1-design-browser-history-leetcode-1472">Worked example 1: Design Browser History (LeetCode 1472)</h2>
+
+<p><strong>API:</strong> <code>BrowserHistory(homepage)</code>, <code>visit(url)</code> clears the forward history, <code>back(steps)</code> and <code>forward(steps)</code> return the current page and never go past the ends.</p>
+
+<p><strong>State:</strong> a list of pages, the index of the current page, and the index of the last valid page. Keeping <code>last</code> means <code>visit</code> never has to delete anything.</p>
+
+<p><strong>Cost:</strong> every method is O(1). Memory O(number of visits).</p>
+
+<div class="codehilite">
+<pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">BrowserHistory</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">homepage</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pages</span> <span class="o">=</span> <span class="p">[</span><span class="n">homepage</span><span class="p">]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cur</span> <span class="o">=</span> <span class="mi">0</span>                 <span class="c1"># index of the page we are on</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last</span> <span class="o">=</span> <span class="mi">0</span>                <span class="c1"># last valid index; pages after it are stale</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">visit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">url</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cur</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cur</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pages</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pages</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">cur</span><span class="p">]</span> <span class="o">=</span> <span class="n">url</span>       <span class="c1"># overwrite instead of deleting the forward pages</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">pages</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">last</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cur</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">back</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">steps</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cur</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">cur</span> <span class="o">-</span> <span class="n">steps</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">pages</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">cur</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">steps</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cur</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">last</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">cur</span> <span class="o">+</span> <span class="n">steps</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">pages</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">cur</span><span class="p">]</span>
+
+
+<span class="n">bh</span> <span class="o">=</span> <span class="n">BrowserHistory</span><span class="p">(</span><span class="s2">"leetcode.com"</span><span class="p">)</span>
+<span class="n">bh</span><span class="o">.</span><span class="n">visit</span><span class="p">(</span><span class="s2">"google.com"</span><span class="p">)</span>
+<span class="n">bh</span><span class="o">.</span><span class="n">visit</span><span class="p">(</span><span class="s2">"facebook.com"</span><span class="p">)</span>
+<span class="n">bh</span><span class="o">.</span><span class="n">visit</span><span class="p">(</span><span class="s2">"youtube.com"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">bh</span><span class="o">.</span><span class="n">back</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"facebook.com"</span>
+<span class="k">assert</span> <span class="n">bh</span><span class="o">.</span><span class="n">back</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"google.com"</span>
+<span class="k">assert</span> <span class="n">bh</span><span class="o">.</span><span class="n">forward</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"facebook.com"</span>
+<span class="n">bh</span><span class="o">.</span><span class="n">visit</span><span class="p">(</span><span class="s2">"linkedin.com"</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">bh</span><span class="o">.</span><span class="n">forward</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"linkedin.com"</span>   <span class="c1"># nothing ahead after a visit</span>
+<span class="k">assert</span> <span class="n">bh</span><span class="o">.</span><span class="n">back</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"google.com"</span>
+<span class="k">assert</span> <span class="n">bh</span><span class="o">.</span><span class="n">back</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"leetcode.com"</span>      <span class="c1"># cannot go before the homepage</span>
+</code></pre>
+</div>
+
+<h2 id="worked-example-2-a-bookkeeping-system-simple-bank-system-leetcode-2043">Worked example 2: a bookkeeping system (Simple Bank System, LeetCode 2043)</h2>
+
+<p><strong>API:</strong> <code>Bank(balance)</code> where account i (starting at 1) has <code>balance[i - 1]</code>. <code>transfer(a, b, money)</code>, <code>deposit(a, money)</code>, <code>withdraw(a, money)</code> return <code>True</code> if done and <code>False</code> if an account does not exist or the money is not there.</p>
+
+<p><strong>State:</strong> a list of balances. Account numbers start at 1, so a helper checks and converts them in one place.</p>
+
+<p><strong>Cost:</strong> every method O(1). Memory O(number of accounts).</p>
+
+<div class="codehilite">
+<pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">Bank</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">balance</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">balance</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">balance</span><span class="p">)</span>          <span class="c1"># copy, so the caller's list is not changed</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_valid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">account</span><span class="p">):</span>
+        <span class="k">return</span> <span class="mi">1</span> <span class="o">&lt;=</span> <span class="n">account</span> <span class="o">&lt;=</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">balance</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">transfer</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">account1</span><span class="p">,</span> <span class="n">account2</span><span class="p">,</span> <span class="n">money</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_valid</span><span class="p">(</span><span class="n">account1</span><span class="p">)</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_valid</span><span class="p">(</span><span class="n">account2</span><span class="p">)):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">balance</span><span class="p">[</span><span class="n">account1</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">money</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">balance</span><span class="p">[</span><span class="n">account1</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-=</span> <span class="n">money</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">balance</span><span class="p">[</span><span class="n">account2</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="n">money</span>
+        <span class="k">return</span> <span class="kc">True</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">deposit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">account</span><span class="p">,</span> <span class="n">money</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_valid</span><span class="p">(</span><span class="n">account</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">balance</span><span class="p">[</span><span class="n">account</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="n">money</span>
+        <span class="k">return</span> <span class="kc">True</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">withdraw</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">account</span><span class="p">,</span> <span class="n">money</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_valid</span><span class="p">(</span><span class="n">account</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">balance</span><span class="p">[</span><span class="n">account</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">money</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">False</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">balance</span><span class="p">[</span><span class="n">account</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">-=</span> <span class="n">money</span>
+        <span class="k">return</span> <span class="kc">True</span>
+
+
+<span class="n">bank</span> <span class="o">=</span> <span class="n">Bank</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">30</span><span class="p">])</span>
+<span class="k">assert</span> <span class="n">bank</span><span class="o">.</span><span class="n">withdraw</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">True</span>        <span class="c1"># account 3: 20 -&gt; 10</span>
+<span class="k">assert</span> <span class="n">bank</span><span class="o">.</span><span class="n">transfer</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">True</span>     <span class="c1"># account 5: 30 -&gt; 10, account 1: 10 -&gt; 30</span>
+<span class="k">assert</span> <span class="n">bank</span><span class="o">.</span><span class="n">deposit</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">True</span>         <span class="c1"># account 5: 10 -&gt; 30</span>
+<span class="k">assert</span> <span class="n">bank</span><span class="o">.</span><span class="n">transfer</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">15</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span>    <span class="c1"># account 3 only has 10</span>
+<span class="k">assert</span> <span class="n">bank</span><span class="o">.</span><span class="n">withdraw</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span>      <span class="c1"># account 10 does not exist</span>
+</code></pre>
+</div>
+
+<p>Follow-ups to be ready for: "keep a history of transactions" (append a small dataclass record to a list on every change), "many threads" (one lock around each method that changes balances).</p>
+
+<h2 id="worked-example-3-design-a-text-editor-leetcode-2296">Worked example 3: Design a Text Editor (LeetCode 2296)</h2>
+
+<p><strong>API:</strong> <code>addText(text)</code> types at the cursor. <code>deleteText(k)</code> deletes up to k characters to the left of the cursor and returns how many it deleted. <code>cursorLeft(k)</code> and <code>cursorRight(k)</code> move the cursor and return the last up to 10 characters to its left.</p>
+
+<p><strong>State:</strong> two stacks. <code>left</code> holds the characters before the cursor; <code>right</code> holds the characters after it, in reverse, so the character next to the cursor is on top of each stack. Moving the cursor moves characters from one stack to the other.</p>
+
+<p><strong>Cost:</strong> <code>addText</code> is O(length of text); the others are O(k). A single string would make every edit in the middle O(n).</p>
+
+<div class="codehilite">
+<pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">TextEditor</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">left</span> <span class="o">=</span> <span class="p">[]</span>                <span class="c1"># characters before the cursor</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">right</span> <span class="o">=</span> <span class="p">[]</span>               <span class="c1"># characters after the cursor, reversed</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">addText</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">text</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">deleteText</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+        <span class="n">deleted</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">deleted</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">deleted</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">cursorLeft</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="p">))):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">right</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">pop</span><span class="p">())</span>
+        <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="p">[</span><span class="o">-</span><span class="mi">10</span><span class="p">:])</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">cursorRight</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">k</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">right</span><span class="p">))):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">right</span><span class="o">.</span><span class="n">pop</span><span class="p">())</span>
+        <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">left</span><span class="p">[</span><span class="o">-</span><span class="mi">10</span><span class="p">:])</span>
+
+
+<span class="n">te</span> <span class="o">=</span> <span class="n">TextEditor</span><span class="p">()</span>
+<span class="n">te</span><span class="o">.</span><span class="n">addText</span><span class="p">(</span><span class="s2">"leetcode"</span><span class="p">)</span>                     <span class="c1"># leetcode|</span>
+<span class="k">assert</span> <span class="n">te</span><span class="o">.</span><span class="n">deleteText</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span> <span class="o">==</span> <span class="mi">4</span>               <span class="c1"># leet|</span>
+<span class="n">te</span><span class="o">.</span><span class="n">addText</span><span class="p">(</span><span class="s2">"practice"</span><span class="p">)</span>                     <span class="c1"># leetpractice|</span>
+<span class="k">assert</span> <span class="n">te</span><span class="o">.</span><span class="n">cursorRight</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"etpractice"</span>   <span class="c1"># already at the end; last 10 chars on the left</span>
+<span class="k">assert</span> <span class="n">te</span><span class="o">.</span><span class="n">cursorLeft</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"leet"</span>          <span class="c1"># leet|practice</span>
+<span class="k">assert</span> <span class="n">te</span><span class="o">.</span><span class="n">deleteText</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span> <span class="o">==</span> <span class="mi">4</span>              <span class="c1"># |practice</span>
+<span class="k">assert</span> <span class="n">te</span><span class="o">.</span><span class="n">cursorLeft</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">==</span> <span class="s2">""</span>              <span class="c1"># nothing on the left</span>
+<span class="k">assert</span> <span class="n">te</span><span class="o">.</span><span class="n">cursorRight</span><span class="p">(</span><span class="mi">6</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"practi"</span>       <span class="c1"># practi|ce</span>
+</code></pre>
+</div>
+
+<h2 id="what-to-say-about-your-design">What to say about your design</h2>
+
+<ul>
+<li>"I hold X in a dict because the frequent call looks it up by id: O(1). The cost is O(n) memory."</li>
+<li>"I keep a <code>last</code> index instead of deleting forward pages, so <code>visit</code> stays O(1)."</li>
+<li>"Two stacks keep the characters on each side of the cursor, so moving the cursor only touches k characters."</li>
+<li>"If this had to be safe with many threads, I would add a lock around the methods that change state."</li>
+</ul>
+</article></main><footer><p>Free study notes. Problem links go to LeetCode; videos belong to their creators. Progress is saved in this browser only.</p></footer><script src="assets/site.js"></script></body></html>

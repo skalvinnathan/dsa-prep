@@ -18,6 +18,7 @@ Each full lesson has six steps: watch one video per topic, see the idea move in 
 | The interview | How the rounds run, the 45-minute clock, scoring, a scripted mock, a readiness test |
 | Googleyness | The likely behavioural questions and the shape of a good answer |
 | All topics | 55 topics with do and do not, cost, practice and 192 video links |
+| DS & OOP | How each Python data structure works inside (costs, memory, when to pick it), and OOP for design-a-class rounds with three tested examples; plus a 7-session 30-minute add-on |
 | Python | The small part of Python that coding rounds need |
 | Mistake log | Misses and re-solve ticks, saved in your browser |
 
@@ -30,7 +31,7 @@ pip install markdown2
 python build.py        # needs node for the lab; writes docs/
 ```
 
-- `plan.py`: the 14 full lessons with their problems and hints, the 19-day 30-minute course (`TRACK`) and the 10-day sprint (`SPRINT`).
+- `plan.py`: the 14 full lessons with their problems and hints, the 19-day 30-minute course (`TRACK`), the 10-day sprint (`SPRINT`) and the data structures and OOP add-on (`DSOOP`).
 - `templates/*.py`: the Python patterns. Each file ends with checks, and the build runs them.
 - `data/topics.json`: topics, do and do not, and video links.
 - `content/*.md`: the reference pages.

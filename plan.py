@@ -470,3 +470,50 @@ SPRINT = [
 
 # If a day gives you more than 30 minutes, add these full lessons, in this order.
 STRETCH = [2, 3, 4, 5]
+
+
+# ---- Add-on: data structures and OOP, 30 minutes a session (added 30 Dec). Undated: use it once the new interview date is known.
+EXTRA_PROBS = {
+    1472: (1472, "Design Browser History", "design-browser-history", "Medium", "Keep a list of pages, the index of the current page, and the index of the last valid page. visit overwrites the next slot and moves last; back and forward clamp the index."),
+    2043: (2043, "Simple Bank System", "simple-bank-system", "Medium", "A list of balances. One helper checks that an account number is between 1 and n. Check the account and the money before you change anything; return False otherwise."),
+    2296: (2296, "Design a Text Editor", "design-a-text-editor", "Hard", "Two stacks: characters left of the cursor, and characters right of it in reverse. Moving the cursor moves characters between the stacks. Return the last 10 characters of the left stack."),
+}
+DSOOP = [
+    dict(n=1, title="Lists, strings and tuples: how they work inside", watch=[], lesson=None, template=None,
+         goal="Explain why append is O(1) but insert at the front is O(n), and why tuples can be dict keys.",
+         problems=[],
+         tasks=["Read the list, str and tuple sections of the Data structures page, and answer the \"Check yourself\" questions aloud before opening them (15 minutes).",
+                "Re-solve Two Sum and Valid Anagram from a blank page. After each, say the cost of every line and the extra memory (15 minutes)."]),
+    dict(n=2, title="dict and set: hash tables", watch=["hashing"], lesson=1, template=None,
+         goal="Explain how a dict finds a key, what a collision is, and why keys must be hashable.",
+         problems=[49],
+         tasks=["Read the dict and set sections of the Data structures page (8 minutes).",
+                "Solve Group Anagrams. Say aloud why the key is a tuple or a sorted string and not a list."]),
+    dict(n=3, title="deque, heap and OrderedDict", watch=["heap"], lesson=10, template=None,
+         goal="Choose between a list, a deque and a heap, and build an LRU cache.",
+         problems=[146],
+         tasks=["Read the deque, heapq and OrderedDict sections of the Data structures page (7 minutes).",
+                "Solve LRU Cache with OrderedDict. Then say how you would build it with a dict and your own doubly linked list."]),
+    dict(n=4, title="Graphs, connected components and recursion limits", watch=["graphs-dfs"], lesson=11, template=None,
+         goal="Store a graph the right way, count connected components, and know when recursion is too deep.",
+         problems=[547],
+         tasks=["Read the Graphs, Recursion and \"no balanced tree\" sections of the Data structures page (6 minutes).",
+                "Solve Number of Provinces with DFS or BFS first, then say how union-find would do it."]),
+    dict(n=5, title="OOP basics: classes, dataclass, private state", watch=[], video=dict(title="Python OOP Tutorial 1: Classes and Instances", channel="Corey Schafer", url="https://www.youtube.com/watch?v=ZDa-Z5JzLYM", minutes=15, why="Corey Schafer explains classes, __init__, self and instance attributes step by step."),
+         lesson=None, template=None,
+         goal="Write a small class with clean state, and avoid the mutable default trap.",
+         problems=[1472],
+         tasks=["Skim the first five sections of the OOP page (a class, the trap, attributes, dataclass, private state).",
+                "Solve Design Browser History: write the API first, say the state and the cost of each method, then code and test with the example calls."]),
+    dict(n=6, title="The design-a-class round: a bookkeeping system", watch=[], lesson=None, template=None,
+         goal="Run the seven steps of a design-a-class round from start to finish.",
+         problems=[2043],
+         tasks=["Read \"The design-a-class round: seven steps\" on the OOP page (5 minutes).",
+                "Solve Simple Bank System using all seven steps aloud, in a Google Doc, with a 20-minute timer (20 minutes).",
+                "Answer the follow-up aloud: \"keep a history of every transaction\" (5 minutes)."]),
+    dict(n=7, title="The text editor (a reported Google screen)", watch=[], lesson=None, template=None,
+         goal="Design a class whose state is two stacks, and explain the trade-off against a single string.",
+         problems=[2296],
+         tasks=["This type was reported in a 2026 Google L4 phone screen. Read only the problem, then 20 minutes in a Google Doc, aloud. Open the hint if stuck after 10 minutes.",
+                "Then compare with worked example 3 on the OOP page, and read \"What to say about your design\" (10 minutes)."]),
+]

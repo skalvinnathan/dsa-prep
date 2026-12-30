@@ -39,7 +39,7 @@ for ph in DATA["phases"]:
         TOPICS[t["id"]] = t
 
 NAV = [("index.html", "Plan"), ("lab/", "Visual lab"), ("problems.html", "Predicted problems"), ("interview.html", "The interview"),
-       ("googleyness.html", "Googleyness"), ("topics.html", "All topics"), ("python.html", "Python"), ("log.html", "Mistake log")]
+       ("googleyness.html", "Googleyness"), ("topics.html", "All topics"), ("ds.html", "DS & OOP"), ("python.html", "Python"), ("log.html", "Mistake log")]
 INTERVIEW_SUB = [("interview.html", "How it runs"), ("scoring.html", "How you are scored"), ("mock.html", "A full mock, scripted"),
                  ("mistakes.html", "Where people fail"), ("stages.html", "Stage by stage"), ("readiness.html", "Readiness test")]
 
@@ -206,9 +206,11 @@ def build_lesson(d, pp_titles):
 
 # ---------- the 30-minute pages: the 10-day sprint and the 19-day course
 PROBS = {p[0]: p for d in plan.DAYS for p in d["problems"] + d["more"]}
+PROBS.update(plan.EXTRA_PROBS)
 TRACKS = {
     "sprint": dict(items=plan.SPRINT, file="sprint-%02d.html", name="10-day sprint", key="S%d", label="Sprint day %d", start=plan.SPRINT_START),
     "course": dict(items=plan.TRACK, file="day-%02d.html", name="19-day course", key="%d", label="Day %d", start=None),
+    "dsoop": dict(items=plan.DSOOP, file="ds-oop-%02d.html", name="Data structures and OOP add-on", key="A%d", label="Add-on %d", start=None),
 }
 
 
@@ -225,8 +227,12 @@ def shortest(tid):
     return vids[0] if vids else None
 
 
+def track_videos(t):
+    return [shortest(x) for x in t["watch"]] + ([t["video"]] if t.get("video") else [])
+
+
 def track_watch_minutes(t):
-    return sum(shortest(x).get("minutes", 0) for x in t["watch"])
+    return sum(v.get("minutes", 0) for v in track_videos(t))
 
 
 def build_track(kind, t, pp_titles):
@@ -235,8 +241,8 @@ def build_track(kind, t, pp_titles):
     n = t["n"]
     steps = []
     wm = track_watch_minutes(t)
-    if t["watch"]:
-        vids = [shortest(x) for x in t["watch"]]
+    if track_videos(t):
+        vids = track_videos(t)
         steps.append(("Watch (%d min)" % wm, "At normal speed. If you are short of time, 1.5x.", '<ul class="vids">%s</ul>' % "".join(video_li(v, True) for v in vids)))
     do = []
     for task in t.get("tasks", []):
@@ -251,7 +257,7 @@ def build_track(kind, t, pp_titles):
     if t.get("template"):
         do.append('<details><summary>Pattern code for today (open if you are stuck, then type it yourself)</summary>%s</details>' % template_html(t["template"]))
     how = "In a Google Doc, aloud: clarify, example, brute force and its cost, better idea and its cost, code, test by hand. No AI, no autocomplete." if t["problems"] else ""
-    steps.append(("Do (%d min)" % (30 - wm) if t["watch"] else "Do (30 min)", how, "".join(do)))
+    steps.append(("Do (%d min)" % (30 - wm) if wm else "Do (30 min)", how, "".join(do)))
     more = ""
     if t.get("lesson"):
         more = '<p class="more">More time today? Open <a href="%s">Lesson %d: %s</a> for the full version: the animated lab, do and do not, and more problems.</p>' % (
@@ -290,6 +296,11 @@ def build_home():
         srows.append('<li><a class="dayrow" href="%s" data-day="S%d" data-n="%d"><span class="tick" aria-hidden="true"></span><span class="dn">Day %d</span>'
                      '<span class="dt"><b>%s</b><span>%s &middot; 30 min &middot; %s</span></span></a></li>' % (
                          tfile("sprint", t["n"]), t["n"], t["n"], t["n"], E(t["title"]), sprint_date(t["n"]).strftime("%a %-d %b"), track_kind_text(t)))
+    arows = []
+    for t in plan.DSOOP:
+        arows.append('<li><a class="dayrow lessonrow" href="%s" data-day="A%d"><span class="tick" aria-hidden="true"></span><span class="dn">A%d</span>'
+                     '<span class="dt"><b>%s</b><span>30 min &middot; %s</span></span></a></li>' % (
+                         tfile("dsoop", t["n"]), t["n"], t["n"], E(t["title"]), track_kind_text(t)))
     crows = []
     for t in plan.TRACK:
         crows.append('<li><a class="dayrow lessonrow" href="%s" data-day="%d"><span class="tick" aria-hidden="true"></span><span class="dn">Day %d</span>'
@@ -320,6 +331,11 @@ def build_home():
 </div>
 </section>
 <section class="week"><h2>Your 10 days</h2><ol class="days">%s</ol></section>
+<section class="week" id="dsoop">
+<h2>Add-on: data structures and OOP (7 &times; 30 min)</h2>
+<p class="muted">How each Python structure works inside, and how to design a small class: the two things a 2026 Google L4 candidate said mattered most. Do these after the sprint, before your new interview date. Reference pages: <a href="ds.html">Data structures</a> and <a href="oop.html">OOP</a>.</p>
+<ol class="days">%s</ol>
+</section>
 <section class="honest">
 <h2>What 10 days of 30 minutes can and cannot do</h2>
 <p>About 5 hours in total, aimed only at Round 1. It covers the most-reported Round 1 types once: hash tables, grid BFS, BFS from many starts, design-a-class over a time window, intervals with a heap, and binary search, plus two Googleyness sessions, a mock at the real time and a tech check. It skips sliding window, stacks, trees, linked lists, Dijkstra, union-find, tries and DP, and it does not build speed. If any day gives you more than 30 minutes, add these full lessons in order: %s.</p>
@@ -352,11 +368,12 @@ def build_home():
 <li><a href="lab/"><b>Visual lab</b><span>23 animated lessons: watch arrays, hash tables, trees and graphs change step by step.</span></a></li>
 <li><a href="googleyness.html"><b>Googleyness and Leadership</b><span>The 12 likely questions and the shape of a good answer.</span></a></li>
 <li><a href="topics.html"><b>All topics and videos</b><span>55 topics with do and do not, and 192 video links. Includes what to learn after the interviews.</span></a></li>
+<li><a href="ds.html"><b>Data structures and OOP</b><span>How each Python structure works inside and what it costs; classes for design-a-class rounds, with three tested examples.</span></a></li>
 <li><a href="python.html"><b>Python cheat sheet</b><span>The small part of Python that coding rounds need.</span></a></li>
 <li><a href="log.html"><b>Mistake log</b><span>Your misses and re-solve ticks, and moving progress to another device.</span></a></li>
 </ul>
 </section>''' % (len(plan.SPRINT), sprint_date(1).strftime("%a %-d %b"), sprint_date(len(plan.SPRINT)).strftime("%a %-d %b"), iv.strftime("%a %-d %b"),
-       tfile("sprint", 1), E(plan.SPRINT[0]["title"]), len(plan.SPRINT), "".join(srows), stretch, iv.strftime("%a %-d %b %Y"), "".join(crows), "".join(lessons))
+       tfile("sprint", 1), E(plan.SPRINT[0]["title"]), len(plan.SPRINT), "".join(srows), "".join(arows), stretch, iv.strftime("%a %-d %b %Y"), "".join(crows), "".join(lessons))
     page("index.html", "10-day sprint", body, desc="Learn data structures and algorithms in Python in 30 minutes a day, aimed at the Google L4 coding rounds.")
 
 
@@ -427,6 +444,11 @@ def main():
         build_track("course", t, pp_titles)
     for t in plan.SPRINT:
         build_track("sprint", t, pp_titles)
+    for t in plan.DSOOP:
+        build_track("dsoop", t, pp_titles)
+    DSOOP_SUB = [("ds.html", "Data structures"), ("oop.html", "OOP")]
+    build_md_page("ds.html", "ds.md", "ds.html", DSOOP_SUB, desc="How each Python data structure works inside, its costs and memory, and when to choose it.")
+    build_md_page("oop.html", "oop.md", "ds.html", DSOOP_SUB, desc="OOP in Python for design-a-class interview rounds, with tested worked examples.")
     build_home()
     build_topics()
     build_log()
